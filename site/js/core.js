@@ -52,7 +52,7 @@ async function fillSpecialtySelect(form, current) {
   const names = courses[course] || [];
   const withPlan = new Set(with_schedule[course] || []);
   const extra = keep && !names.includes(keep) ? [keep] : [];
-  select.innerHTML = `<option value="">Специальность…</option>` + [...extra, ...names].map(n =>
+  select.innerHTML = `<option value="">Специальность (необязательно)</option>` + [...extra, ...names].map(n =>
     `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(n)}${withPlan.has(n) || extra.includes(n) ? "" : " (расписание позже)"}</option>`).join("");
 }
 function bindSpecialtySelect(form) {

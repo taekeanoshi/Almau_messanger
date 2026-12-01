@@ -14,7 +14,7 @@ def test_options_list_specialties_per_course():
     opts = cm.get_curriculum().options()
     assert "Software Engineering" in opts["courses"]["3"]
     assert opts["with_schedule"]["4"] == ["Вычислительная техника и ПО (МВД)"]
-    assert len(opts["courses"]["4"]) == len(cm.get_curriculum().specialties)  # на 4 курсе можно выбрать любую
+    assert all(len(opts["courses"][c]) == len(cm.get_curriculum().specialties) for c in "1234")  # на любом курсе — любая
 
 
 def test_student_gets_conflict_free_schedule_and_no_grades(tmp_path):

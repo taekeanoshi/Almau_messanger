@@ -73,7 +73,8 @@ def test_organizer_manages_only_own_club():
 
             over = await (await client.get("/api/organizer/overview", headers=org)).json()
             assert over["club"]["id"] == "summit" and over["upcoming"] and over["past"]
-            assert over["past"][0]["turnout"] == 75          # 9 из 12 пришли
+            demo_past = next(e for e in over["past"] if e["id"] == "summit-demo-past")
+            assert demo_past["turnout"] == 75                # 9 из 12 пришли (не past[0]: прошедшие события клуба из hikes.json тоже попадают в список)
 
             resp = await client.post("/api/organizer/events", headers=org, json={
                 "title": "Лекция о снаряжении", "start_at": "2027-01-15T18:00", "capacity": 2,

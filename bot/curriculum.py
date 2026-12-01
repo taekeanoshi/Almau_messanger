@@ -84,7 +84,8 @@ class Curriculum:
         файлах только МВД, поэтому там показываем все специальности (расписание появится позже)."""
         by_course = {c: sorted(n for n, cs in self.specialties.items() if c in cs) for c in ("1", "2", "3", "4")}
         all_names = sorted(self.specialties)
-        return {"courses": {c: (names if c != "4" else all_names) for c, names in by_course.items()},
+        # Выбрать можно любую специальность на любом курсе: учебный план есть не у всех, но студент не должен застревать на регистрации.
+        return {"courses": {c: all_names for c in by_course},
                 "with_schedule": {c: names for c, names in by_course.items()}}
 
     def match_specialty(self, raw: str) -> str | None:

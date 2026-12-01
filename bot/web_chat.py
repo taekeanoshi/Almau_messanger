@@ -354,8 +354,6 @@ async def register(request: web.Request) -> web.Response:
             raise web.HTTPBadRequest(reason="gender must be male or female")
         if not course:
             raise web.HTTPBadRequest(reason="course is required")
-        if not specialty:
-            raise web.HTTPBadRequest(reason="specialty is required")
         if not nickname:
             nickname = f"Аноним-{secrets.randbelow(9000) + 1000}"
         role = "student"

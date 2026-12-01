@@ -187,9 +187,6 @@ def test_registration_validation():
                                         "a@example.com", "secret-pw-1", "male", course="")
             assert status == 400  # нет курса
 
-            status, _ = await _register(client, "Имя", "Фамилия", "+77001234567",
-                                        "a@example.com", "secret-pw-1", "male", specialty="")
-            assert status == 400  # нет специальности
 
     run(go())
 
@@ -607,5 +604,24 @@ def test_stats_include_web_chat_counts(monkeypatch):
             data = await resp.json()
             assert data["users"] == 1
             assert data["dialogs_total"] == 0
+
+    run(go())
+
+
+
+def test_register_without_specialty_is_allowed(monkeypatch):
+    """Специальность необязательна: хватает курса и пола, а курс по-прежнему обязателен."""
+    capture_otp_emails(monkeypatch)
+
+    async def go():
+        client, db = make_client()
+        async with client:
+            status, body = await _register(client, "Аружан", "Сейт", "+77005550011",
+                                            "aru@example.com", "secret-pw-1", "female", specialty="")
+            assert status == 201, body
+            assert db.get_web_user_by_email("aru@example.com")["specialty"] == ""
+            status, _ = await _register(client, "Нет", "Курса", "+77005550012",
+                                        "nocourse@example.com", "secret-pw-1", "male", course="", specialty="")
+            assert status == 400
 
     run(go())

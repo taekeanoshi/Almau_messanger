@@ -110,7 +110,7 @@ function updateRegisterFields(form) {
   const isStudent = (form.querySelector('input[name="account_type"]:checked')?.value || "student") === "student";
   $("register-student-fields").hidden = !isStudent;
   $("register-staff-fields").hidden = isStudent;
-  form.querySelectorAll('[name="course"], [name="specialty"], [name="gender"]').forEach(el => { el.required = isStudent; });
+  form.querySelectorAll('[name="course"], [name="gender"]').forEach(el => { el.required = isStudent; });
   form.querySelector('[name="invite_key"]').required = !isStudent;
 }
 
