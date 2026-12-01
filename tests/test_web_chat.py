@@ -625,3 +625,18 @@ def test_register_without_specialty_is_allowed(monkeypatch):
             assert status == 400
 
     run(go())
+
+
+def test_register_with_own_written_specialty(monkeypatch):
+    """Своя специальность («Моей нет в списке») сохраняется как написана, без чужого учебного плана."""
+    capture_otp_emails(monkeypatch)
+
+    async def go():
+        client, db = make_client()
+        async with client:
+            status, body = await _register(client, "Дана", "Ким", "+77005550021",
+                                            "dana@example.com", "secret-pw-1", "female", specialty="Журналистика")
+            assert status == 201, body
+            assert db.get_web_user_by_email("dana@example.com")["specialty"] == "Журналистика"
+
+    run(go())

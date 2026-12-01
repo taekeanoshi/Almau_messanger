@@ -98,7 +98,9 @@ class Curriculum:
                 return name
         for name in self.specialties:
             n = name.casefold()
-            if q in n or n in q:
+            # Короткие обрывки («IT», «ИТ») не сопоставляем: они встречаются внутри чужих названий
+            # и дали бы студенту чужой учебный план. Своё название, написанное вручную, просто сохраняется.
+            if (len(q) >= 4 and q in n) or n in q:
                 return name
         return None
 

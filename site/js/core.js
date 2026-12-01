@@ -47,16 +47,49 @@ async function fillSpecialtySelect(form, current) {
   const select = form.querySelector("[data-specialty-select]");
   if (!select) return;
   const keep = current !== undefined ? current : select.value;
-  if (!course) { select.innerHTML = `<option value="">Сначала выбери курс</option>`; return; }
+  if (!course) { select.innerHTML = `<option value="">Сначала выбери курс</option>`; syncSpecialtyOther(form); return; }
   const {courses = {}, with_schedule = {}} = await loadSpecialties();
   const names = courses[course] || [];
   const withPlan = new Set(with_schedule[course] || []);
   const extra = keep && !names.includes(keep) ? [keep] : [];
   select.innerHTML = `<option value="">Специальность (необязательно)</option>` + [...extra, ...names].map(n =>
-    `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(n)}${withPlan.has(n) || extra.includes(n) ? "" : " (расписание позже)"}</option>`).join("");
+    `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(n)}${withPlan.has(n) || extra.includes(n) ? "" : " (расписание позже)"}</option>`).join("")
+    + `<option value="${SPECIALTY_OTHER}">✏️ Моей нет в списке — напишу сам(а)</option>`;
+  syncSpecialtyOther(form);
+}
+// «Моей нет в списке» — показываем поле, где специальность можно написать своими словами.
+const SPECIALTY_OTHER = "__other";
+function specialtyOtherInput(form) {
+  let input = form.querySelector("[data-specialty-other]");
+  if (!input) {
+    const select = form.querySelector("[data-specialty-select]");
+    input = document.createElement("input");
+    Object.assign(input, {name: "specialty_other", placeholder: "Напиши свою специальность", maxLength: 80, hidden: true});
+    input.setAttribute("data-specialty-other", "");
+    input.setAttribute("aria-label", "Своя специальность");
+    (select.closest(".cols") || select).after(input);
+  }
+  return input;
+}
+function syncSpecialtyOther(form) {
+  const select = form.querySelector("[data-specialty-select]");
+  if (!select) return;
+  const input = specialtyOtherInput(form), on = select.value === SPECIALTY_OTHER;
+  input.hidden = !on; input.required = on;
+  if (!on) input.value = "";
+}
+// Перед отправкой формы: «своя» специальность подставляется вместо пункта «Моей нет в списке».
+function takeSpecialty(data) {
+  if (data.specialty === SPECIALTY_OTHER) data.specialty = String(data.specialty_other || "").trim();
+  delete data.specialty_other;
+  return data;
 }
 function bindSpecialtySelect(form) {
   form.querySelector("[data-course-select]")?.addEventListener("change", () => fillSpecialtySelect(form, ""));
+  form.querySelector("[data-specialty-select]")?.addEventListener("change", () => {
+    syncSpecialtyOther(form);
+    if (!specialtyOtherInput(form).hidden) specialtyOtherInput(form).focus();
+  });
 }
 
 const fullName = u => `${u.first_name || ""} ${u.last_name || ""}`.trim();

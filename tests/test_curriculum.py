@@ -52,3 +52,12 @@ def test_demo_and_showcase_students_get_current_grades_only(tmp_path, monkeypatc
     # преподаватели из файлов не удаляются вместе с демо-студентами
     db.delete_demo_users()
     assert db.conn.execute("SELECT COUNT(*) FROM web_users WHERE role = 'teacher'").fetchone()[0] > 100
+
+
+def test_free_text_specialty_matches_only_meaningful_text():
+    """Специальность, написанная вручную: длинные названия узнаём, короткие обрывки — нет."""
+    cur = cm.get_curriculum()
+    assert cur.match_specialty("маркетинг") == "Маркетинг"
+    assert cur.match_specialty("Software") == "Software Engineering"
+    assert cur.match_specialty("IT") is None and cur.match_specialty("ИТ") is None
+    assert cur.match_specialty("Журналистика") is None

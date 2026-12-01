@@ -40,7 +40,7 @@ function initProfile() {
   $("profile-form").addEventListener("submit", async e => {
     e.preventDefault();
     const status = $("profile-status");
-    const data = Object.fromEntries(new FormData(e.target).entries());
+    const data = takeSpecialty(Object.fromEntries(new FormData(e.target).entries()));
     if (!isStudentLike()) { delete data.nickname; delete data.course; delete data.specialty; }
     status.textContent = "Сохраняем…";
     try {

@@ -132,7 +132,7 @@ function initRegister() {
     e.preventDefault();
     if (pendingEmail) return;  // уже на шаге с кодом — Enter в поле кода обрабатывает кнопка ниже
     const btn = $("register-submit-btn");
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data = takeSpecialty(Object.fromEntries(new FormData(form).entries()));
     delete data.code; delete data.consent;
     status.textContent = "Создаём аккаунт…";
     btn.disabled = true;
