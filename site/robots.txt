@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cabinet
+Disallow: /checkout/
+Disallow: /order/
+Disallow: /rsvp/
+Disallow: /profile
+
+Sitemap: https://almau-messenger.vercel.app/sitemap.xml

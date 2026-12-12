@@ -7,7 +7,7 @@ function afterLogin() {
   showAuthPanel("login");  // следующий заход на страницу входа (после выхода) начнётся со входа, а не с регистрации
   let target = "home";
   try { target = sessionStorage.getItem("return_to") || "home"; sessionStorage.removeItem("return_to"); } catch {}
-  if (location.hash === "#" + target) route(); else location.hash = "#" + target;
+  navigate("/" + (target === "home" ? "" : target));
 }
 
 function showAuthPanel(name) {

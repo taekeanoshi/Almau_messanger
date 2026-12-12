@@ -3,29 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pople — учёба и общение студентов AlmaU</title>
-<meta name="description" content="Pople — платформа для студентов AlmaU: анонимный чат, сообщения, расписание, оценки, задания, экзамены, клубы и ивенты в одном аккаунте.">
+<title>Pople — билеты на события клубов AlmaU, учёба и общение</title>
+<meta name="description" content="Студенческая платформа AlmaU: события клубов с билетами, расписание и оценки, чат с однокурсниками. Студентам бесплатно.">
 <!-- Адрес бэкенда (bot/api_server.py). При смене домена поправьте и connect-src в vercel.json. -->
 <meta name="pople-api" content="https://almaumessanger-production.up.railway.app">
-<link rel="icon" type="image/png" href="img/favicon.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#050507">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://almau-messenger.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pople">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Pople — билеты на события клубов AlmaU, учёба и общение">
+<meta property="og:description" content="Студенческая платформа AlmaU: события клубов с билетами, расписание и оценки, чат с однокурсниками. Студентам бесплатно.">
+<meta property="og:image" content="https://almau-messenger.vercel.app/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Яндекс Метрика: впишите номер счётчика в content — скрипт подключится сам (js/analytics.js) -->
+<meta name="ym-id" content="">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Pople","url":"https://almau-messenger.vercel.app/","logo":"https://almau-messenger.vercel.app/img/icon-512.png","description":"Студенческая платформа AlmaU: события клубов с билетами, учёба и общение."}</script>
+<meta name="theme-color" content="#f6f2e8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pople">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><defs><style>symbol{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}</style></defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7.5h18V10a2 2 0 0 0 0 4v2.5H3V14a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 2.2"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2.5 19.5 7-11.5 4 6.2 2.6-3.7 5.4 9z"/><path d="m7.6 11.2 2-1 1.6 1.7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-3.6 3.6-5.8 7.5-5.8s6.9 2.2 7.5 5.8"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.5-3.3 3-5.3 6.5-5.3s6 2 6.5 5.3"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 13.6c2.3.3 3.8 1.9 4 4.4"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.6-3.6 3.3-5.8 7-5.8 1.6 0 3 .4 4.1 1.1M18.5 13v6M15.5 16h6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L4 20z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v4.6c0 1.6 2.7 3.4 6 3.4s6-1.8 6-3.4V11M22 9v5"/></symbol><symbol id="i-mask" viewBox="0 0 24 24"><path d="M3.5 9c0-2.2 2.6-3.5 8.5-3.5s8.5 1.3 8.5 3.5c0 4.4-2 7.5-4.4 7.5-1.7 0-2.6-2-4.1-2s-2.4 2-4.1 2C5.5 16.5 3.5 13.4 3.5 9z"/><circle cx="8.8" cy="10.4" r="1.2" fill="currentColor"/><circle cx="15.2" cy="10.4" r="1.2" fill="currentColor"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3.2l1.8-2.7h6L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M15.5 7 9 13.5a2.5 2.5 0 0 0 3.5 3.5L19 10.5a4.6 4.6 0 0 0-6.5-6.5L6 10.5a6.4 6.4 0 0 0 9 9L18.5 16"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8M9 3h6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M3.5 11.5 20.5 4l-6.6 16.5-2.6-6.6z"/><path d="m11.3 13.9 4.4-4.4"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5.5v16H14M10 8l-4 4 4 4M6 12h10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5M5.5 4.5H18l-2.4 4.2L18 13H5.5"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.8-6.2-6.8-11.6a6.8 6.8 0 0 1 13.6 0C18.8 14.8 12 21 12 21z"/><circle cx="12" cy="9.4" r="2.4"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.1-1.1"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3.5 10v4h3.8l7.7 4.6V5.4L7.3 10z"/><path d="M18 9.3a3.8 3.8 0 0 1 0 5.4M7.5 14l1.2 5.5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-5M12.5 16V8M16.5 16v-3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5a2.5 2.5 0 0 1 2.5-2.5h12.5v15.5H7a2.5 2.5 0 0 0-2.5 2.5z"/><path d="M4.5 21V5.5M8.5 7.5h7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M5 6.5 15.5 3l1 3.5"/><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M21 11h-4a2 2 0 0 0 0 4h4"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h2.8l1.7 4.4-2.1 1.4a10.8 10.8 0 0 0 5.8 5.8l1.4-2.1 4.4 1.7v2.8a2 2 0 0 1-2.1 2A15.6 15.6 0 0 1 4.5 5.6a2 2 0 0 1 2-2.1z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19.5 6v5.6c0 4.8-3.2 8.1-7.5 9.4-4.3-1.3-7.5-4.6-7.5-9.4V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.9" cy="7.1" r=".9" fill="currentColor"/></symbol><symbol id="i-telegram" viewBox="0 0 24 24"><path d="M20.5 4.5 3.5 11.3l5.6 1.9 2 5.8 3.1-3.7 4.6 3.5z"/><path d="m9.1 13.2 11.4-8.7"/></symbol><symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4.5 19.5 5.7 16A8 8 0 1 1 8.4 18.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a4.5 4.5 0 0 1-2.7-2.7l.8-1-1-2z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/></symbol></svg>
 <nav>
  <div class="wrap">
-  <a href="#home" class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></a>
-  <button type="button" class="btn ghost" id="nav-bell" aria-label="Уведомления" hidden>🔔</button>
-  <button type="button" class="btn ghost" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-drawer" hidden>☰ Меню</button>
-  <a class="btn" id="nav-auth-btn" href="#login">Войти / Регистрация</a>
+  <a href="/" class="logo"><img src="/img/logo.png" alt="Pople" width="36" height="36"><span>Pop<b>le</b></span></a>
+  <div class="nav-links" id="nav-links">
+   <a href="/tickets" data-p="tickets">Билеты</a><a href="/events" data-p="events">Афиша</a><a href="/pricing" data-p="pricing">Для клубов</a><a href="/faq" data-p="faq">Вопросы</a>
+  </div>
+  <button type="button" class="btn ghost" id="nav-bell" aria-label="Уведомления" hidden><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button>
+  <button type="button" class="btn ghost" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-drawer"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span class="hide-sm">Меню</span></button>
+  <a class="btn" id="nav-auth-btn" href="/login">Войти</a>
  </div>
  <div class="nav-drawer" id="nav-drawer"></div>
  <div class="notif-panel" id="notif-panel" aria-live="polite"></div>
@@ -41,116 +57,85 @@
  </div>
 
  <div id="home-landing">
- <div class="hero">
-  <div>
-   <h1>Учёба и общение AlmaU — в одном месте.</h1>
-   <p>Pople — платформа для студентов: расписание, оценки, задания и экзамены рядом с анонимным чатом, сообщениями, клубами и ивентами. Один аккаунт вместо пяти сервисов, прямо в браузере.</p>
-   <div class="actions">
-    <a class="btn" href="#login">Войти / Регистрация</a>
-    <a class="btn ghost" href="#events">Смотреть ивенты</a>
+  <div class="hero2">
+   <div class="hero2-text">
+    <p class="kicker">Студенческая платформа AlmaU · 5 клубов-партнёров</p>
+    <h1>Билет на событие клуба — <span class="mark">за 3 клика</span></h1>
+    <p class="lede">Походы Summit Seekers, вечеринки Remus, MOF DATE и пятничная мафия. Выбираете событие, оставляете имя и телефон, платите переводом на Kaspi или на месте. Студентам платформа бесплатна.</p>
+    <div class="actions">
+     <a class="btn big" href="/tickets" data-goal="click_buy" id="hero-cta"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><span>Купить билет</span></a>
+     <a class="link-arrow" href="/pricing">Я организатор клуба — тарифы от 5 000 ₸ <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <ul class="facts">
+     <li><b>3 клика</b><span>от афиши до заказа</span></li>
+     <li><b>0 ₸</b><span>для студентов</span></li>
+     <li><b>Kaspi</b><span>или оплата на месте</span></li>
+    </ul>
    </div>
-   <p class="muted small" style="margin:14px 0 0">Регистрация нужна один раз — без неё доступны только афиша и клубы.</p>
-   <div class="stats-bar" id="stats" aria-live="polite"></div>
+   <div class="hero2-side" id="hero-ticket" aria-live="polite"></div>
   </div>
-  <div class="chat" aria-label="Пример анонимного диалога">
-   <div class="top"><span>Анонимный собеседник</span><span>● онлайн</span></div>
-   <div class="msg sys" style="animation-delay:.2s">Собеседник найден · вы оба идёте на Acoustic Evening</div>
-   <div class="msg l" style="animation-delay:.8s">привет) ты тоже первый раз на акустике?</div>
-   <div class="msg r" style="animation-delay:1.6s">да, одной идти было стрёмно ахах</div>
-   <div class="msg l" style="animation-delay:2.4s">давай встретимся у входа в 18:50?</div>
-   <div class="msg sys" style="animation-delay:3.2s">🎓 Собеседник раскрылся: Аружан, 2 курс</div>
-   <div class="msg r" style="animation-delay:4s">ок! только рубежку в 16:00 сдам 😅</div>
-  </div>
+
+  <section class="band">
+   <div class="head"><div><h2>Ближайшие события с билетами</h2><p>Цена, дата и свободные места — сразу на карточке. Билет приходит на почту и открывается по ссылке.</p></div>
+    <a class="link-arrow" href="/tickets">Все билеты <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+   <div class="ticket-list" id="home-tickets"><div class="empty">Загрузка…</div></div>
+  </section>
+
+  <section class="split">
+   <div class="split-main paper">
+    <p class="kicker">Для студентов</p>
+    <h2>Учёба, клубы и однокурсники в одном аккаунте</h2>
+    <ul class="ticks">
+     <li><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><div><b>Расписание по учебному плану AlmaU</b><span>Выбрали курс и специальность — пары собрались сами: 25 специальностей, 229 дисциплин.</span></div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><div><b>Оценки ТК, РК и сессия</b><span>Итог считается сам: (РК1 + РК2) / 2 × 60% + сессия × 40%.</span></div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><b>Компания на событие</b><span>Отметьтесь «Иду» — анонимно соединим с тем, кто идёт туда же.</span></div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><div><b>Напоминание за сутки</b><span>Письмо «Приду / Не смогу»: если не можете, место уходит следующему из листа ожидания.</span></div></li>
+    </ul>
+    <a class="btn ghost" href="/login">Зарегистрироваться бесплатно</a>
+   </div>
+   <aside class="split-side">
+    <p class="kicker">Для организаторов</p>
+    <h3>Полный зал вместо «записались и не пришли»</h3>
+    <div class="price-line"><b>5 000 ₸</b><span>в месяц, тариф «Клуб»</span></div>
+    <div class="price-line"><b>10 000 ₸</b><span>в месяц, тариф «Партнёр»</span></div>
+    <p class="muted small">Кабинет клуба: события, список записавшихся, отметка явки, письмо участникам, выгрузка в CSV.</p>
+    <a class="btn" href="/pricing" data-goal="click_buy">Выбрать тариф</a>
+   </aside>
+  </section>
+
+  <section>
+   <div class="head"><div><h2>Клубы, которые уже работают через Pople</h2></div><a class="link-arrow" href="/partners">Все партнёры <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+   <div class="logo-strip">
+    <a href="/summit"><img src="/img/clubs/summit.webp" alt="Summit Seekers" loading="lazy" width="72" height="72"><span>Summit Seekers</span></a>
+    <a href="/remus"><img src="/img/clubs/remus.webp" alt="Remus" loading="lazy" width="72" height="72"><span>Remus</span></a>
+    <a href="/hunters"><img src="/img/clubs/hunters.webp" alt="Hunters" loading="lazy" width="72" height="72"><span>Hunters</span></a>
+    <a href="/mafia"><img src="/img/clubs/mafia.webp" alt="Mafia AlmaU" loading="lazy" width="72" height="72"><span>Mafia AlmaU</span></a>
+    <a href="/mof"><img src="/img/clubs/mof.webp" alt="MOF — Mass On Family" loading="lazy" width="72" height="72"><span>MOF</span></a>
+   </div>
+  </section>
+
+  <section class="faq-mini">
+   <div class="head"><div><h2>Коротко о главном</h2></div><a class="link-arrow" href="/faq">Все вопросы <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+   <details class="qa"><summary>Как оплатить билет?</summary><p>Переводом на Kaspi по реквизитам на странице заказа или на месте при входе. После перевода нажмите «Я оплатил(а)» — организатор сверит платёж и подтвердит заказ.</p></details>
+   <details class="qa"><summary>Что показать на входе?</summary><p>Номер заказа из письма или страницы заказа и удостоверение студента. Распечатывать ничего не нужно.</p></details>
+   <details class="qa"><summary>Можно вернуть билет?</summary><p>Да: при отмене не позднее чем за 24 часа до начала деньги возвращаются полностью. Подробно — на странице «<a href="/refund">Оплата и возврат</a>».</p></details>
+  </section>
  </div>
-
- <section>
-  <div class="head"><div><h2>Что внутри</h2><p>Всё, ради чего раньше приходилось открывать Platonus, Teams, Moodle и Telegram по отдельности.</p></div></div>
-  <div class="feat">
-   <div><h3>Расписание и оценки</h3><p>Пары по дням недели, оценки по дисциплинам и посещаемость с предупреждением о ретейке.</p></div>
-   <div><h3>Задания и уроки</h3><p>Преподаватель выкладывает задания и видеоуроки с конспектом, студент сдаёт работу и проходит мини-тест.</p></div>
-   <div><h3>Экзамены под контролем</h3><p>Таймер, подсчёт выходов из окна, запись экрана и снимки с камеры — по выбору преподавателя.</p></div>
-   <div><h3>Анонимный чат</h3><p>Соединяем со случайным студентом. Собеседник видит только ник — пока ты сам не раскроешься.</p></div>
-   <div><h3>Компания на ивент<span class="new">NEW</span></h3><p>Отметься «Иду» и найди, с кем пойти: подбираем среди тех, кто идёт туда же.</p></div>
-   <div><h3>Сообщения</h3><p>Найди человека по имени и напиши напрямую — однокурснику или преподавателю.</p></div>
-  </div>
- </section>
-
- <section>
-  <div class="head"><div><h2>Как начать</h2><p>От регистрации до первого сообщения — пара минут.</p></div></div>
-  <div class="steps">
-   <div class="step"><span>1</span><h3>Зарегистрируйся</h3><p>Имя, курс, специальность и пароль — один раз, прямо на сайте.</p></div>
-   <div class="step"><span>2</span><h3>Подтверди почту</h3><p>Код из письма подтверждает, что почта твоя. Он же поможет, если забудешь пароль.</p></div>
-   <div class="step"><span>3</span><h3>Запишись на дисциплины</h3><p>Выбери предметы и удобный день — расписание соберётся само.</p></div>
-   <div class="step"><span>4</span><h3>Общайся</h3><p>Анонимно, напрямую или в компании на ивент — как удобнее.</p></div>
-  </div>
- </section>
-
- <section>
-  <div class="head"><div><h2>Безопасность</h2><p>Уважай собеседника: без оскорблений, травли, спама и чужих личных данных. На нарушителя можно пожаловаться прямо в чате — после жалоб от нескольких человек аккаунт блокируется автоматически. <a href="#privacy">Как мы храним данные →</a></p></div></div>
- </section>
- </div>
-
- <section>
-  <div class="head"><div><h2>Партнёры</h2><p>Клубы, которые работают с нами: афиша, запись на походы и заявки идут прямо через Pople. <a href="#partners">Все партнёры →</a></p></div></div>
-  <div class="partners">
-   <a class="partner-card" href="#summit">
-    <img src="img/clubs/summit.jpg" alt="Логотип Summit Seekers">
-    <div><span class="partner-badge">🤝 Партнёр Pople</span><h3>Summit Seekers</h3>
-    <p>Горный клуб AlmaU: походы выходного дня и лекции о безопасном туризме.</p></div>
-    <span class="btn sm">Смотреть походы</span>
-   </a>
-   <a class="partner-card" href="#remus">
-    <img src="img/clubs/remus.jpg" alt="Логотип Remus">
-    <div><span class="partner-badge">🤝 Партнёр Pople</span><h3>Remus</h3>
-    <p>Стая, которая больше чем семья: вечеринки и культурные ивенты для студентов Алматы, включая DTMM.</p></div>
-    <span class="btn sm">🎫 Билеты на DTMM</span>
-   </a>
-   <a class="partner-card" href="#hunters">
-    <img src="img/clubs/hunters.jpg" alt="Логотип Hunters">
-    <div><span class="partner-badge">🤝 Партнёр Pople</span><h3>Hunters</h3>
-    <p>Команда амбассадоров AlmaU: первыми встречают абитуриентов на днях открытых дверей.</p></div>
-    <span class="btn sm">🙋 Стать волонтёром</span>
-   </a>
-   <a class="partner-card" href="#mafia">
-    <img src="img/clubs/mafia.jpg" alt="Логотип Mafia AlmaU">
-    <div><span class="partner-badge">🤝 Партнёр Pople</span><h3>Mafia AlmaU</h3>
-    <p>Каждую пятницу в 18:30: мафия, бункер и D&amp;D в формате антикафе.</p></div>
-    <span class="btn sm">🎲 Записаться на игру</span>
-   </a>
-   <a class="partner-card" href="#mof">
-    <img src="img/clubs/mof.jpg" alt="Логотип MOF">
-    <div><span class="partner-badge">🤝 Партнёр Pople</span><h3>MOF — Mass On Family</h3>
-    <p>Семья, которая чтит традиции: мероприятия по всему городу и в других вузах.</p></div>
-    <span class="btn sm">🎫 Билеты на MOF DATE</span>
-   </a>
-  </div>
- </section>
-
- <section>
-  <div class="head"><div><h2>Хотите такое у себя?</h2><p>Оставьте заявку — расскажем, как подключить платформу для вашего вуза или клуба. Сюда же можно написать отзыв.</p></div></div>
-  <form class="lead" id="lead-form">
-   <input name="name" placeholder="Имя" required maxlength="80" autocomplete="name">
-   <input name="contact" placeholder="Телефон или почта" required maxlength="80" autocomplete="email">
-   <textarea name="message" placeholder="Коротко, что интересует" maxlength="300"></textarea>
-   <button class="btn" type="submit">Отправить заявку</button>
-   <p class="lead-status" id="lead-status" aria-live="polite"></p>
-  </form>
- </section>
 </div>
 
 <!-- ПАРТНЁРЫ: клубы, с которыми мы сотрудничаем -->
 <div class="page" id="p-partners">
  <section>
-  <div class="head"><div><h2>Партнёры <span class="count" id="partners-count"></span></h2><p>Студенческие клубы AlmaU, которые работают с Pople: афиша, запись на мероприятия и заявки идут прямо через платформу. У каждого партнёра — своя страница.</p></div></div>
+  <div class="head"><div><h1>Партнёры <span class="count" id="partners-count"></span></h1><p>Студенческие клубы AlmaU, которые работают с Pople: афиша, запись на мероприятия и заявки идут прямо через платформу. У каждого партнёра — своя страница.</p></div></div>
   <div class="partner-grid" id="partners-list"><div class="empty">Загрузка…</div></div>
-  <div class="cta" style="margin-top:28px"><h2>Ваш клуб хочет с нами?</h2><p>Оставьте заявку — подключим афишу, запись и страницу клуба.</p><a class="btn" href="#home" data-scroll="lead-form">Стать партнёром</a></div>
+  <div class="cta" style="margin-top:28px"><h2>Ваш клуб хочет с нами?</h2><p>Оставьте заявку — подключим афишу, запись и страницу клуба.</p><a class="btn" href="/" data-scroll="lead-form">Стать партнёром</a></div>
  </section>
 </div>
 
 <!-- CLUBS -->
 <div class="page" id="p-clubs">
  <section>
-  <div class="head"><div><h2>Студенческие клубы AlmaU</h2><p>Найди своих: от сцены и спорта до гор и искусства. Нажми на Instagram клуба, чтобы вступить.</p></div>
+  <div class="head"><div><h1>Студенческие клубы AlmaU</h1><p>Найди своих: от сцены и спорта до гор и искусства. Нажми на Instagram клуба, чтобы вступить.</p></div>
    <div class="filters" id="cf"></div></div>
   <div class="grid" id="clubs"></div>
  </section>
@@ -159,13 +144,13 @@
 <!-- SUMMIT SEEKERS: партнёр -->
 <div class="page" id="p-summit">
  <div class="club-hero">
-  <img src="img/clubs/summit.jpg" alt="Логотип Summit Seekers">
+  <img src="/img/clubs/summit.webp" alt="Логотип Summit Seekers">
   <div>
-   <span class="partner-badge">🤝 Партнёр Pople</span>
+   <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Партнёр Pople</span>
    <h1>Summit Seekers</h1>
    <p>Горный клуб AlmaU: безопасный туризм, выносливость, командная работа и бережное отношение к природе. Лекции о туризме и походы в горы.</p>
    <div class="actions">
-    <a class="btn" href="#summit" data-scroll="summit-hikes">Выбрать поход</a>
+    <a class="btn" href="/summit" data-scroll="summit-hikes">Выбрать поход</a>
     <a class="btn ghost" href="https://instagram.com/summit.seekers.almau" target="_blank" rel="noopener">Instagram клуба</a>
    </div>
   </div>
@@ -201,19 +186,19 @@
   <div id="lessons"></div>
  </section>
 
- <section><div class="cta"><img class="mark" src="img/clubs/summit.jpg" alt="Логотип Summit Seekers"><h2>Идёте в горы с Summit Seekers?</h2><p>Summit Seekers — партнёр Pople.</p><a class="btn ghost" href="https://instagram.com/summit.seekers.almau" target="_blank" rel="noopener">Instagram клуба</a></div></section>
+ <section><div class="cta"><img class="mark" src="/img/clubs/summit.webp" alt="Логотип Summit Seekers"><h2>Идёте в горы с Summit Seekers?</h2><p>Summit Seekers — партнёр Pople.</p><a class="btn ghost" href="https://instagram.com/summit.seekers.almau" target="_blank" rel="noopener">Instagram клуба</a></div></section>
 </div>
 
 <!-- REMUS: партнёр -->
 <div class="page" id="p-remus">
  <div class="club-hero themed">
-  <img src="img/clubs/remus.jpg" alt="Логотип Remus">
+  <img src="/img/clubs/remus.webp" alt="Логотип Remus">
   <div>
-   <span class="partner-badge">🤝 Партнёр Pople</span>
+   <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Партнёр Pople</span>
    <h1>Remus</h1>
    <p>Стая, которая больше чем семья. С 2015 года Remus собирает студентов Алматы на культурные и развлекательные вечеринки: DTMM, Remus Night, Secret Santa и AVA.</p>
    <div class="actions">
-    <a class="btn" href="#remus" data-scroll="remus-tickets">🎫 Купить билет на DTMM</a>
+    <a class="btn" href="/remus" data-scroll="remus-tickets"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> Купить билет на DTMM</a>
     <a class="btn ghost" href="https://instagram.com/remus.almaty" target="_blank" rel="noopener">Instagram клуба</a>
    </div>
   </div>
@@ -222,7 +207,7 @@
  <section id="remus-tickets">
   <div class="partner-split">
    <div class="pitch">
-    <span class="partner-badge">🎫 DTMM</span>
+    <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> DTMM</span>
     <h2>Билеты на DTMM</h2>
     <p>Главный ивент стаи Remus. Оставь заявку на билет: организаторы свяжутся с тобой, расскажут про оплату и пришлют билет.</p>
     <ul>
@@ -238,7 +223,7 @@
     </div>
     <label>Сколько билетов<input name="qty" type="number" min="1" max="10" value="1" required></label>
     <label>Комментарий<textarea name="note" maxlength="200" placeholder="Например: идём втроём с 2 курса"></textarea></label>
-    <button class="btn" type="submit">🎫 Купить билет на DTMM</button>
+    <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> Купить билет на DTMM</button>
     <p class="lead-status" id="remus-ticket-status" aria-live="polite"></p>
    </form>
   </div>
@@ -259,19 +244,19 @@
   </div>
  </section>
 
- <section><div class="cta"><img class="mark" src="img/clubs/remus.jpg" alt="Логотип Remus" style="background:#000"><h2>Увидимся на DTMM?</h2><p>Remus — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="#remus" data-scroll="remus-tickets">🎫 Купить билет на DTMM</a><a class="btn ghost" href="https://instagram.com/remus.almaty" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
+ <section><div class="cta"><img class="mark" src="/img/clubs/remus.webp" alt="Логотип Remus" style="background:#000"><h2>Увидимся на DTMM?</h2><p>Remus — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="/remus" data-scroll="remus-tickets"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> Купить билет на DTMM</a><a class="btn ghost" href="https://instagram.com/remus.almaty" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
 </div>
 
 <!-- HUNTERS: партнёр -->
 <div class="page" id="p-hunters">
  <div class="club-hero themed">
-  <img src="img/clubs/hunters.jpg" alt="Логотип Hunters">
+  <img src="/img/clubs/hunters.webp" alt="Логотип Hunters">
   <div>
-   <span class="partner-badge">🤝 Партнёр Pople</span>
+   <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Партнёр Pople</span>
    <h1>Hunters</h1>
    <p>Команда амбассадоров AlmaU: первые, кого встречают абитуриенты. Продвигают университет и его ценности на днях открытых дверей, выставках и студенческих вечеринках.</p>
    <div class="actions">
-    <a class="btn" href="#hunters" data-scroll="hunters-volunteer">🙋 Записаться волонтёром на день открытых дверей</a>
+    <a class="btn" href="/hunters" data-scroll="hunters-volunteer"><svg class="ic" aria-hidden="true"><use href="#i-user-plus"/></svg> Записаться волонтёром на день открытых дверей</a>
     <a class="btn ghost" href="https://instagram.com/almau_hunters" target="_blank" rel="noopener">Instagram клуба</a>
    </div>
   </div>
@@ -280,7 +265,7 @@
  <section id="hunters-volunteer">
   <div class="partner-split">
    <div class="pitch">
-    <span class="partner-badge">🦅 Open Day</span>
+    <span class="partner-badge">Open Day</span>
     <h2>Волонтёры на день открытых дверей</h2>
     <p id="hunters-openday-date">Hunters собирают команду волонтёров, которые помогут абитуриентам и их родителям познакомиться с AlmaU.</p>
     <ul>
@@ -296,7 +281,7 @@
     </div>
     <label>Курс и специальность<input name="course" maxlength="60" placeholder="Например: 2 курс, маркетинг"></label>
     <label>Почему хочешь стать волонтёром<textarea name="note" maxlength="180"></textarea></label>
-    <button class="btn" type="submit">🙋 Записаться волонтёром</button>
+    <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-user-plus"/></svg> Записаться волонтёром</button>
     <p class="lead-status" id="hunters-volunteer-status" aria-live="polite"></p>
    </form>
   </div>
@@ -312,19 +297,19 @@
   </div>
  </section>
 
- <section><div class="cta"><img class="mark" src="img/clubs/hunters.jpg" alt="Логотип Hunters" style="background:#fff"><h2>Станешь лицом AlmaU на Open Day?</h2><p>Hunters — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="#hunters" data-scroll="hunters-volunteer">🙋 Записаться волонтёром на день открытых дверей</a><a class="btn ghost" href="https://instagram.com/almau_hunters" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
+ <section><div class="cta"><img class="mark" src="/img/clubs/hunters.webp" alt="Логотип Hunters" style="background:#fff"><h2>Станешь лицом AlmaU на Open Day?</h2><p>Hunters — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="/hunters" data-scroll="hunters-volunteer"><svg class="ic" aria-hidden="true"><use href="#i-user-plus"/></svg> Записаться волонтёром на день открытых дверей</a><a class="btn ghost" href="https://instagram.com/almau_hunters" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
 </div>
 
 <!-- MAFIA: партнёр -->
 <div class="page" id="p-mafia">
  <div class="club-hero themed">
-  <img src="img/clubs/mafia.jpg" alt="Логотип Mafia AlmaU">
+  <img src="/img/clubs/mafia.webp" alt="Логотип Mafia AlmaU">
   <div>
-   <span class="partner-badge">🤝 Партнёр Pople</span>
+   <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Партнёр Pople</span>
    <h1>Mafia AlmaU</h1>
    <p>Город засыпает, просыпается мафия. Каждую пятницу вечером — мафия, бункер и D&amp;D в формате антикафе, плюс тематические игры и турниры.</p>
    <div class="actions">
-    <a class="btn" href="#mafia" data-scroll="mafia-signup">🎲 Записаться на игру в пятницу · 18:30</a>
+    <a class="btn" href="/mafia" data-scroll="mafia-signup"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Записаться на игру в пятницу · 18:30</a>
     <a class="btn ghost" href="https://instagram.com/mafia.almau" target="_blank" rel="noopener">Instagram клуба</a>
    </div>
   </div>
@@ -333,16 +318,16 @@
  <section>
   <div class="head"><div><h2>Во что играем по пятницам</h2><p>Сбор в 18:30. Новичкам объясняют правила — опыт не нужен.</p></div></div>
   <div class="games">
-   <div><b>🕵️</b><h3>Мафия</h3><p>Классика: мирные жители против мафии, ведущий, ночные ходы и дневные обсуждения.</p></div>
-   <div><b>☢️</b><h3>Бункер</h3><p>Мест в бункере меньше, чем игроков. Убеди всех, что именно ты нужен для выживания.</p></div>
-   <div><b>🐉</b><h3>D&amp;D</h3><p>Настольная ролевая игра: создаёшь персонажа, мастер ведёт историю, кубики решают.</p></div>
+   <div><b><svg class="ic" aria-hidden="true"><use href="#i-mask"/></svg></b><h3>Мафия</h3><p>Классика: мирные жители против мафии, ведущий, ночные ходы и дневные обсуждения.</p></div>
+   <div><b></b><h3>Бункер</h3><p>Мест в бункере меньше, чем игроков. Убеди всех, что именно ты нужен для выживания.</p></div>
+   <div><b></b><h3>D&amp;D</h3><p>Настольная ролевая игра: создаёшь персонажа, мастер ведёт историю, кубики решают.</p></div>
   </div>
  </section>
 
  <section id="mafia-signup">
   <div class="partner-split">
    <div class="pitch">
-    <span class="partner-badge">🎲 Пятница · 18:30</span>
+    <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Пятница · 18:30</span>
     <h2>Запись на пятничную игру</h2>
     <p>Выбери игру и пятницу — организаторы Mafia AlmaU подтвердят место и пришлют адрес антикафе.</p>
     <ul>
@@ -358,33 +343,33 @@
     </div>
     <div class="row">
      <label>Игра<select name="game" required>
-      <option value="Мафия">🕵️ Мафия</option>
-      <option value="Бункер">☢️ Бункер</option>
-      <option value="D&D">🐉 D&amp;D</option>
+      <option value="Мафия"><svg class="ic" aria-hidden="true"><use href="#i-mask"/></svg> Мафия</option>
+      <option value="Бункер">Бункер</option>
+      <option value="D&D">D&amp;D</option>
       <option value="Любая">Любая, где есть места</option>
      </select></label>
      <label>Пятница<select name="friday" id="mafia-friday" required></select></label>
     </div>
     <label>Сколько человек<input name="qty" type="number" min="1" max="10" value="1" required></label>
-    <button class="btn" type="submit">🎲 Записаться на игру в пятницу · 18:30</button>
+    <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Записаться на игру в пятницу · 18:30</button>
     <p class="lead-status" id="mafia-signup-status" aria-live="polite"></p>
    </form>
   </div>
  </section>
 
- <section><div class="cta"><img class="mark" src="img/clubs/mafia.jpg" alt="Логотип Mafia AlmaU" style="background:#000"><h2>До встречи в пятницу в 18:30</h2><p>Mafia AlmaU — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="#mafia" data-scroll="mafia-signup">🎲 Записаться на игру в пятницу · 18:30</a><a class="btn ghost" href="https://instagram.com/mafia.almau" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
+ <section><div class="cta"><img class="mark" src="/img/clubs/mafia.webp" alt="Логотип Mafia AlmaU" style="background:#000"><h2>До встречи в пятницу в 18:30</h2><p>Mafia AlmaU — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="/mafia" data-scroll="mafia-signup"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> Записаться на игру в пятницу · 18:30</a><a class="btn ghost" href="https://instagram.com/mafia.almau" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
 </div>
 
 <!-- MOF: партнёр -->
 <div class="page" id="p-mof">
  <div class="club-hero themed">
-  <img src="img/clubs/mof.jpg" alt="Логотип MOF">
+  <img src="/img/clubs/mof.webp" alt="Логотип MOF">
   <div>
-   <span class="partner-badge">🤝 Партнёр Pople</span>
+   <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Партнёр Pople</span>
    <h1>MOF — Mass On Family</h1>
    <p>Семья, которая чтит традиции. MOF проводит мероприятия по всему городу и в других вузах: MOF DATE, MOF DAY, MOF ISSYK, фотоохота и кемпинг.</p>
    <div class="actions">
-    <a class="btn" href="#mof" data-scroll="mof-tickets">🎫 Купить билет на MOF DATE</a>
+    <a class="btn" href="/mof" data-scroll="mof-tickets"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> Купить билет на MOF DATE</a>
     <a class="btn ghost" href="https://instagram.com/mof.almaty" target="_blank" rel="noopener">Instagram клуба</a>
    </div>
   </div>
@@ -393,7 +378,7 @@
  <section id="mof-tickets">
   <div class="partner-split">
    <div class="pitch">
-    <span class="partner-badge">🎫 MOF DATE</span>
+    <span class="partner-badge"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> MOF DATE</span>
     <h2>Билеты на MOF DATE</h2>
     <p>Оставь заявку на билет: организаторы MOF свяжутся с тобой, расскажут про оплату и пришлют билет.</p>
     <ul>
@@ -409,7 +394,7 @@
     </div>
     <label>Сколько билетов<input name="qty" type="number" min="1" max="10" value="1" required></label>
     <label>Комментарий<textarea name="note" maxlength="200" placeholder="Например: идём вдвоём"></textarea></label>
-    <button class="btn" type="submit">🎫 Купить билет на MOF DATE</button>
+    <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> Купить билет на MOF DATE</button>
     <p class="lead-status" id="mof-ticket-status" aria-live="polite"></p>
    </form>
   </div>
@@ -430,13 +415,13 @@
   </div>
  </section>
 
- <section><div class="cta"><img class="mark" src="img/clubs/mof.jpg" alt="Логотип MOF" style="background:#fff"><h2>Увидимся на MOF DATE?</h2><p>MOF — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="#mof" data-scroll="mof-tickets">🎫 Купить билет на MOF DATE</a><a class="btn ghost" href="https://instagram.com/mof.almaty" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
+ <section><div class="cta"><img class="mark" src="/img/clubs/mof.webp" alt="Логотип MOF" style="background:#fff"><h2>Увидимся на MOF DATE?</h2><p>MOF — партнёр Pople.</p><div class="actions" style="justify-content:center"><a class="btn" href="/mof" data-scroll="mof-tickets"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg> Купить билет на MOF DATE</a><a class="btn ghost" href="https://instagram.com/mof.almaty" target="_blank" rel="noopener">Instagram клуба</a></div></div></section>
 </div>
 
 <!-- EVENTS -->
 <div class="page" id="p-events">
  <section>
-  <div class="head"><div><h2>Ивенты и встречи со спикерами</h2><p>Отметься «Иду» и нажми «Найти компанию» — анонимно соединим с тем, кто тоже ищет, с кем пойти.</p></div>
+  <div class="head"><div><h1>Ивенты и встречи со спикерами</h1><p>Отметься «Иду» и нажми «Найти компанию» — анонимно соединим с тем, кто тоже ищет, с кем пойти.</p></div>
    <div class="filters" id="ef"></div></div>
   <div class="grid" id="events"></div>
  </section>
@@ -459,8 +444,8 @@
 <!-- КАБИНЕТ ОРГАНИЗАТОРА КЛУБА -->
 <div class="page" id="p-cabinet">
  <section>
-  <div class="head"><div><h2 id="cab-title">Кабинет клуба</h2><p>Создавайте события, смотрите, кто записался, и отмечайте пришедших. Студенты получают уведомления сами.</p></div>
-   <button type="button" class="btn" id="cab-new">＋ Новое событие</button></div>
+  <div class="head"><div><h1 id="cab-title">Кабинет клуба</h1><p>Создавайте события, смотрите, кто записался, и отмечайте пришедших. Студенты получают уведомления сами.</p></div>
+   <button type="button" class="btn" id="cab-new"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Новое событие</button></div>
   <div class="dash" id="cab-stats"></div>
   <div id="cab-form-box"></div>
  </section>
@@ -484,6 +469,7 @@
 <div class="page" id="p-login">
  <section>
   <div class="authbox">
+   <h1 class="auth-title">Вход в Pople</h1>
    <div class="authtabs" id="auth-tabs">
     <button type="button" class="authtab on" data-authtab="login">Войти</button>
     <button type="button" class="authtab" data-authtab="register">Регистрация</button>
@@ -538,7 +524,7 @@
        <p class="hint">Ключ выдаёт администратор платформы. Он одноразово подтверждает, что вы сотрудник.</p>
       </div>
       <label class="check"><input type="checkbox" name="consent" required>
-       <span>Согласен(на) с правилами общения и с тем, <a href="#privacy" target="_blank" rel="noopener">как Pople хранит мои данные</a></span></label>
+       <span>Согласен(на) с правилами общения и с тем, <a href="/privacy" target="_blank" rel="noopener">как Pople хранит мои данные</a></span></label>
       <button class="btn" type="submit" id="register-submit-btn">Зарегистрироваться</button>
      </div>
      <div id="register-step2" class="stack" hidden>
@@ -577,11 +563,11 @@
 <div class="page" id="p-chat">
  <section id="chat-denied" hidden>
   <div class="empty">Анонимный чат — для студенческих аккаунтов. Написать конкретному человеку можно в разделе «Сообщения».
-   <br><a class="btn sm" href="#people">Открыть сообщения</a></div>
+   <br><a class="btn sm" href="/people">Открыть сообщения</a></div>
  </section>
 
  <section id="chat-search" hidden>
-  <div class="head"><div><h2>Анонимный чат</h2><p>Соединим со случайным студентом. Он увидит только твой ник — имя, телефон и почта скрыты, пока ты сам не нажмёшь «Раскрыть личность».</p></div></div>
+  <div class="head"><div><h1>Анонимный чат</h1><p>Соединим со случайным студентом. Он увидит только твой ник — имя, телефон и почта скрыты, пока ты сам не нажмёшь «Раскрыть личность».</p></div></div>
   <div class="authbox">
    <div class="banner" id="chat-event-banner" hidden><span id="chat-event-banner-text"></span>
     <button type="button" class="linkbtn" id="chat-event-cancel">искать без ивента</button></div>
@@ -591,7 +577,7 @@
     <label><input type="radio" name="preference" value="opposite"> Противоположный пол</label>
    </div>
    <div class="actions" style="justify-content:center">
-    <button class="btn" id="search-btn" type="button">🔍 Найти собеседника</button>
+    <button class="btn" id="search-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Найти собеседника</button>
    </div>
    <p class="hint" style="text-align:center">Переписка хранится 30 дней и потом удаляется. Ведёт себя плохо — жми «Пожаловаться».</p>
   </div>
@@ -607,18 +593,18 @@
   <div class="head"><div><h2 id="chat-partner-name">Анонимный собеседник</h2>
     <p><span id="chat-event-note"></span>Ни имя, ни телефон собеседнику не видны, пока кто-то не раскроет личность.</p></div>
    <div class="actions">
-    <button class="btn ghost sm" id="reveal-btn" type="button">🎓 Раскрыть личность</button>
+    <button class="btn ghost sm" id="reveal-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg> Раскрыть личность</button>
     <button class="btn ghost sm" id="next-btn" type="button">⏭ Следующий</button>
-    <button class="btn ghost sm" id="stop-btn" type="button">⛔ Стоп</button>
-    <button class="btn danger sm" id="report-btn" type="button">⚠ Пожаловаться</button>
+    <button class="btn ghost sm" id="stop-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg> Стоп</button>
+    <button class="btn danger sm" id="report-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Пожаловаться</button>
    </div>
   </div>
   <div class="chat chat-box" id="chat-box" aria-live="polite"></div>
   <form class="chat-input" id="send-form">
-   <button class="btn ghost icon" id="photo-btn" type="button" title="Отправить фото" aria-label="Отправить фото">📷</button>
+   <button class="btn ghost icon" id="photo-btn" type="button" title="Отправить фото" aria-label="Отправить фото"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
    <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
    <input name="text" id="chat-text" placeholder="Напиши сообщение…" autocomplete="off" maxlength="2000" aria-label="Сообщение">
-   <button class="btn" type="submit" aria-label="Отправить">➤</button>
+   <button class="btn" type="submit" aria-label="Отправить"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
   </form>
  </section>
 </div>
@@ -626,7 +612,7 @@
 <!-- СООБЩЕНИЯ: поиск по ФИО и обычный (не анонимный) чат -->
 <div class="page" id="p-people">
  <section id="people-list">
-  <div class="head"><div><h2>Сообщения</h2><p>Обычный чат, не анонимный: собеседник видит твоё имя. Напиши однокурснику или преподавателю.</p></div></div>
+  <div class="head"><div><h1>Сообщения</h1><p>Обычный чат, не анонимный: собеседник видит твоё имя. Напиши однокурснику или преподавателю.</p></div></div>
   <div id="people-dialogs"></div>
   <div class="head" style="margin-top:32px"><div><h2 style="font-size:22px">Найти человека</h2></div></div>
   <input type="text" id="people-search-input" class="people-search" placeholder="Имя и фамилия…" autocomplete="off" maxlength="80" aria-label="Поиск по имени">
@@ -637,16 +623,16 @@
   <div class="head"><div><h2 id="people-chat-partner-name">Собеседник</h2><p id="people-chat-sub"></p></div>
    <div class="actions">
     <button class="btn ghost sm" id="people-back-btn" type="button">← К диалогам</button>
-    <button class="btn ghost sm" id="people-block-btn" type="button">🚫 Заблокировать</button>
-    <button class="btn danger sm" id="people-report-btn" type="button">⚠ Пожаловаться</button>
+    <button class="btn ghost sm" id="people-block-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg> Заблокировать</button>
+    <button class="btn danger sm" id="people-report-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Пожаловаться</button>
    </div>
   </div>
   <div class="chat chat-box" id="people-chat-box" aria-live="polite"></div>
   <form class="chat-input" id="people-send-form">
-   <button class="btn ghost icon" id="people-photo-btn" type="button" title="Отправить фото" aria-label="Отправить фото">📷</button>
+   <button class="btn ghost icon" id="people-photo-btn" type="button" title="Отправить фото" aria-label="Отправить фото"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
    <input type="file" id="people-photo-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
    <input name="text" id="people-chat-text" placeholder="Напиши сообщение…" autocomplete="off" maxlength="2000" aria-label="Сообщение">
-   <button class="btn" type="submit" aria-label="Отправить">➤</button>
+   <button class="btn" type="submit" aria-label="Отправить"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
   </form>
  </section>
 </div>
@@ -654,7 +640,7 @@
 <!-- УЧЁБА -->
 <div class="page" id="p-academics">
  <section>
-  <div class="head"><div><h2>Учёба</h2></div></div>
+  <div class="head"><div><h1>Учёба</h1></div></div>
   <div class="subtabs" id="acad-tabs"></div>
   <div id="acad-body"></div>
  </section>
@@ -663,7 +649,7 @@
 <!-- ПРОФИЛЬ -->
 <div class="page" id="p-profile">
  <section>
-  <div class="head"><div><h2>Профиль</h2></div></div>
+  <div class="head"><div><h1>Профиль</h1></div></div>
   <div class="dash">
    <div class="card">
     <h3>Мои данные <span class="pill acc" id="profile-role"></span></h3>
@@ -694,7 +680,7 @@
     </form>
     <div class="actions" style="margin-top:8px">
      <button type="button" class="btn ghost sm" id="logout-all-btn">Выйти на других устройствах</button>
-     <button type="button" class="btn ghost sm" id="logout-btn">↩ Выйти</button>
+     <button type="button" class="btn ghost sm" id="logout-btn"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg> Выйти</button>
     </div>
    </div>
 
@@ -705,7 +691,7 @@
 
    <div class="card">
     <h3>Мои данные и удаление</h3>
-    <p class="muted small" style="margin:0 0 12px">Что и сколько мы храним — на странице <a href="#privacy">«Как мы храним данные»</a>. Аккаунт можно удалить вместе со всем, что с ним связано.</p>
+    <p class="muted small" style="margin:0 0 12px">Что и сколько мы храним — на странице <a href="/privacy">«Как мы храним данные»</a>. Аккаунт можно удалить вместе со всем, что с ним связано.</p>
     <button type="button" class="btn danger sm" id="delete-account-btn">Удалить аккаунт</button>
    </div>
   </div>
@@ -715,9 +701,12 @@
 <!-- АДМИНКА -->
 <div class="page" id="p-admin">
  <section>
-  <div class="head"><div><h2>Админка</h2><p>Видна только администраторам.</p></div></div>
+  <div class="head"><div><h1>Админка</h1><p>Видна только администраторам.</p></div></div>
   <div class="tiles" id="admin-tiles"></div>
   <div class="subtabs">
+   <button type="button" data-admin-tab="orders">Заказы</button>
+   <button type="button" data-admin-tab="metrics">Метрики</button>
+   <button type="button" data-admin-tab="feedback">Отзывы и сообщения</button>
    <button type="button" data-admin-tab="users">Пользователи</button>
    <button type="button" data-admin-tab="reports">Жалобы</button>
    <button type="button" data-admin-tab="keys">Ключи-приглашения</button>
@@ -730,9 +719,215 @@
 </div>
 
 <!-- КАК МЫ ХРАНИМ ДАННЫЕ -->
+<div class="page" id="p-tickets">
+ <section>
+  <div class="head"><div><h1>Билеты на события клубов</h1><p>Только события с ценой. Бесплатные встречи — в <a href="/events">афише</a>, на них достаточно записаться.</p></div>
+   <div class="filters" id="tickets-filter"></div></div>
+  <div class="ticket-list" id="tickets-list"><div class="empty">Загрузка…</div></div>
+ </section>
+</div>
+
+<div class="page" id="p-pricing">
+ <section>
+  <div class="head"><div><h1>Тарифы для клубов</h1><p>Студентам Pople бесплатен. Платят клубы — за кабинет организатора, который превращает «записались» в «пришли».</p></div></div>
+  <div class="plans" id="plans"><div class="empty">Загрузка…</div></div>
+  <div class="compare-wrap">
+   <table class="compare">
+    <caption>Что входит</caption>
+    <thead><tr><th scope="col">Возможность</th><th scope="col">Клуб</th><th scope="col">Партнёр</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">Создание событий, лимит мест, лист ожидания</th><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td></tr>
+     <tr><th scope="row">Письмо участникам за сутки «Приду / Не смогу»</th><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td></tr>
+     <tr><th scope="row">Отметка явки, выгрузка списка в CSV</th><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td></tr>
+     <tr><th scope="row">Продажа билетов через Pople</th><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td></tr>
+     <tr><th scope="row">Своя страница клуба и раздел «Партнёры»</th><td>—</td><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td></tr>
+     <tr><th scope="row">Заявки из формы клуба и отчёт по явке за месяц</th><td>—</td><td><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+ <section class="split">
+  <div class="split-main">
+   <h2>Сначала обсудить?</h2>
+   <p class="muted">Оставьте контакт — расскажем, как подключить клуб, и покажем кабинет организатора на демо-аккаунте.</p>
+   <form class="lead form" id="lead-form" novalidate>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>Имя<input name="name" required maxlength="80" autocomplete="name"></label>
+    <label>Телефон или почта<input name="contact" required maxlength="80" autocomplete="email"></label>
+    <label>Клуб и что интересует<textarea name="message" maxlength="300"></textarea></label>
+    <label class="check"><input type="checkbox" name="consent" required><span>Согласен(на) на обработку данных по <a href="/privacy">политике конфиденциальности</a></span></label>
+    <button class="btn" type="submit">Отправить заявку</button>
+    <p class="lead-status" id="lead-status" aria-live="polite"></p>
+   </form>
+  </div>
+  <aside class="split-side">
+   <h3>Оплата тарифа</h3>
+   <p class="muted small">Переводом на Kaspi по реквизитам на странице заказа. Тариф включается в день оплаты и действует 30 дней. Отказаться можно в течение 3 дней после оплаты — вернём деньги полностью.</p>
+   <a class="link-arrow" href="/refund">Условия оплаты и возврата <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </aside>
+ </section>
+</div>
+
+<div class="page" id="p-checkout">
+ <section class="checkout">
+  <a class="link-back" href="/tickets"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg> Назад к билетам</a>
+  <h1>Оформление заказа</h1>
+  <div class="checkout-grid">
+   <form class="form card" id="checkout-form" novalidate>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="checkout-qty-row"><label>Количество билетов<input name="qty" type="number" min="1" max="10" value="1" inputmode="numeric"></label><small class="field-error" data-err="qty"></small></div>
+    <div class="cols">
+     <div><label>Имя и фамилия<input name="name" required maxlength="80" autocomplete="name"></label><small class="field-error" data-err="name"></small></div>
+     <div><label>Телефон<input name="phone" type="tel" required maxlength="20" autocomplete="tel" placeholder="+7 700 123 45 67"></label><small class="field-error" data-err="phone"></small></div>
+    </div>
+    <div><label>Почта для билета и чека<input name="email" type="email" maxlength="120" autocomplete="email" placeholder="name@almau.edu.kz"></label><small class="field-error" data-err="email"></small></div>
+    <fieldset class="pay-methods"><legend>Способ оплаты</legend>
+     <label class="pay" id="pay-kaspi-option"><input type="radio" name="payment_method" value="kaspi"><span><b>Перевод на Kaspi</b><small>Реквизиты и сумма — на странице заказа сразу после оформления</small></span></label>
+     <label class="pay"><input type="radio" name="payment_method" value="onsite"><span><b id="pay-onsite-title">Оплата на месте</b><small id="pay-onsite-hint">Наличными или Kaspi QR при входе на событие</small></span></label>
+     <small class="field-error" data-err="payment_method"></small>
+    </fieldset>
+    <label>Комментарий<textarea name="comment" maxlength="500" placeholder="Необязательно"></textarea></label>
+    <label class="check"><input type="checkbox" name="consent"><span>Принимаю <a href="/offer" target="_blank" rel="noopener">публичную оферту</a>, <a href="/refund" target="_blank" rel="noopener">условия возврата</a> и согласен(на) на <a href="/privacy" target="_blank" rel="noopener">обработку данных</a></span></label>
+    <small class="field-error" data-err="consent"></small>
+    <button class="btn big" type="submit" id="checkout-submit">Оформить заказ</button>
+    <p class="lead-status" id="checkout-status" aria-live="polite"></p>
+   </form>
+   <aside class="checkout-summary" id="checkout-summary"><div class="empty">Загрузка…</div></aside>
+  </div>
+ </section>
+</div>
+
+<div class="page" id="p-order">
+ <section class="order-page" id="order-box"><div class="empty">Загрузка…</div></section>
+</div>
+
+<div class="page" id="p-about">
+ <section class="prose wide">
+  <p class="kicker">О проекте</p>
+  <h1>Pople делают студенты AlmaU для студентов и клубов</h1>
+  <p>Проект начался в октябре 2026 года как анонимный Telegram-бот для знакомств. Первый клиент — горный клуб Summit Seekers — заплатил 20 000 ₸ за инструменты для клуба: запись на походы, лист ожидания и напоминания. После этого мы убрали бота и сделали сайт, где клубы собирают людей, а студенты находят компанию и учатся.</p>
+  <div class="about-facts">
+   <div><b>5</b><span>клубов-партнёров</span></div>
+   <div><b>20 000 ₸</b><span>первая выручка, ноябрь 2026</span></div>
+   <div><b>229</b><span>дисциплин в расписании</span></div>
+   <div><b>124</b><span>автотеста проверяют каждое обновление</span></div>
+  </div>
+  <h2>Команда</h2>
+  <ul class="team">
+   <li><b>Дияр</b><span>Руководитель проекта: клиенты, приоритеты, хостинг</span></li>
+   <li><b>Хамид</b><span>Разработка: сервер, API, расписание и оценки</span></li>
+   <li><b>Абулхаир</b><span>Исследование пользователей и пилот</span></li>
+   <li><b>Диас</b><span>Тестирование и связь с клубами-партнёрами</span></li>
+  </ul>
+  <p class="muted">Pople — студенческий проект, не официальный ресурс Almaty Management University.</p>
+ </section>
+</div>
+
+<div class="page" id="p-contacts">
+ <section class="split">
+  <div class="split-main">
+   <h1>Контакты</h1>
+   <p class="muted">Вопрос по заказу, предложение или жалоба — напишите, ответим в течение дня. Сообщение сохраняется и приходит команде.</p>
+   <form class="form" id="contact-form" novalidate>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="cols">
+     <div><label>Имя<input name="name" required maxlength="80" autocomplete="name"></label><small class="field-error" data-err="name"></small></div>
+     <div><label>Как с вами связаться<input name="contact" required maxlength="120" placeholder="Телефон, почта или @ник"></label><small class="field-error" data-err="contact"></small></div>
+    </div>
+    <div><label>Сообщение<textarea name="message" required maxlength="1000"></textarea></label><small class="field-error" data-err="message"></small></div>
+    <label class="check"><input type="checkbox" name="consent"><span>Согласен(на) на обработку данных по <a href="/privacy">политике конфиденциальности</a></span></label>
+    <small class="field-error" data-err="consent"></small>
+    <button class="btn" type="submit" data-goal="form_submit">Отправить</button>
+    <p class="lead-status" id="contact-status" aria-live="polite"></p>
+   </form>
+  </div>
+  <aside class="split-side">
+   <h3>Напрямую</h3>
+   <ul class="contact-list" id="contact-list"></ul>
+   <h3 style="margin-top:24px">Клубы в Instagram</h3>
+   <ul class="contact-list">
+    <li><a href="https://instagram.com/summit.seekers.almau" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> Summit Seekers</a></li>
+    <li><a href="https://instagram.com/remus.almaty" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> Remus</a></li>
+    <li><a href="https://instagram.com/almau_hunters" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> Hunters</a></li>
+    <li><a href="https://instagram.com/mafia.almau" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> Mafia AlmaU</a></li>
+    <li><a href="https://instagram.com/mof.almaty" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> MOF</a></li>
+   </ul>
+  </aside>
+ </section>
+</div>
+
+<div class="page" id="p-faq">
+ <section class="prose wide">
+  <h1>Вопросы и ответы</h1>
+  <details class="qa"><summary>Сколько стоит Pople для студентов?</summary><p>Ничего. Регистрация, расписание, оценки, чат и запись на бесплатные события — бесплатно. Платите только за билет на платное событие клуба: цена указана на карточке.</p></details>
+  <details class="qa"><summary>Как купить билет?</summary><p>Откройте «<a href="/tickets">Билеты</a>», нажмите «Купить» на карточке события, укажите имя, телефон и почту, выберите способ оплаты и нажмите «Оформить заказ». Входить в аккаунт не обязательно.</p></details>
+  <details class="qa"><summary>Как оплатить?</summary><p>Переводом на Kaspi по номеру получателя со страницы заказа (в комментарии к переводу укажите номер заказа) или на месте при входе. После перевода нажмите «Я оплатил(а)» — организатор сверит платёж и подтвердит заказ, вам придёт письмо.</p></details>
+  <details class="qa"><summary>Где мой билет?</summary><p>Ссылка на страницу заказа приходит на почту сразу после оформления. На входе назовите номер заказа или покажите страницу заказа и удостоверение студента.</p></details>
+  <details class="qa"><summary>Как вернуть деньги?</summary><p>Отмените заказ на его странице, если он ещё не оплачен. Если оплачен — напишите нам не позднее чем за 24 часа до начала, вернём деньги полностью на тот же Kaspi в течение 3 рабочих дней. Если событие отменил клуб — вернём сами. Подробно — «<a href="/refund">Оплата и возврат</a>».</p></details>
+  <details class="qa"><summary>Зачем нужен телефон?</summary><p>Организатор звонит, если событие переносится или отменяется. Телефон видят только команда Pople и организатор события.</p></details>
+  <details class="qa"><summary>Как подключить клуб и сколько это стоит?</summary><p>Тариф «Клуб» — 5 000 ₸ в месяц, «Партнёр» — 10 000 ₸ в месяц. Оформите тариф на странице «<a href="/pricing">Для клубов</a>» или оставьте заявку — покажем кабинет организатора.</p></details>
+  <details class="qa"><summary>Как удалить мои данные?</summary><p>Профиль → «Удалить аккаунт»: аккаунт и переписка удаляются сразу. Данные заказов храним столько, сколько требует учёт платежей. Подробно — <a href="/privacy">политика конфиденциальности</a>.</p></details>
+ </section>
+</div>
+
+<div class="page" id="p-offer">
+ <section class="prose">
+  <h1>Публичная оферта</h1>
+  <p class="muted">Редакция от 12 декабря 2026 года.</p>
+  <h3>1. Стороны и предмет</h3>
+  <p>Исполнитель — команда проекта Pople (контакты на странице «<a href="/contacts">Контакты</a>»). Покупатель — человек, оформивший заказ на сайте. Исполнитель принимает заказ на билет на событие студенческого клуба или на тариф для клуба и передаёт его организатору.</p>
+  <h3>2. Как заключается договор</h3>
+  <p>Договор заключён, когда покупатель отметил согласие с офертой и нажал «Оформить заказ». Заказу присваивается номер, ссылка на заказ приходит на почту.</p>
+  <h3>3. Цена и оплата</h3>
+  <p>Цена указана на карточке товара в тенге и не меняется после оформления заказа. Оплата — переводом на Kaspi по реквизитам со страницы заказа или на месте. Заказ считается оплаченным после того, как исполнитель подтвердил получение денег и поставил статус «оплачен».</p>
+  <h3>4. Билет и тариф</h3>
+  <p>Билет — запись покупателя в список события под номером заказа. Тариф включает возможности кабинета организатора на 30 дней с даты оплаты.</p>
+  <h3>5. Отмена и возврат</h3>
+  <p>Условия — на странице «<a href="/refund">Оплата и возврат</a>», они являются частью оферты.</p>
+  <h3>6. Ответственность</h3>
+  <p>За проведение события отвечает клуб-организатор. Если событие отменено или перенесено, покупатель может вернуть деньги полностью.</p>
+  <h3>7. Персональные данные</h3>
+  <p>Имя, телефон и почта нужны для выполнения заказа и обрабатываются по <a href="/privacy">политике конфиденциальности</a>.</p>
+ </section>
+</div>
+
+<div class="page" id="p-refund">
+ <section class="prose">
+  <h1>Оплата, получение и возврат</h1>
+  <h3>Оплата</h3>
+  <ul>
+   <li>Перевод на Kaspi: номер и имя получателя показаны на странице заказа. В комментарии к переводу укажите номер заказа.</li>
+   <li>Оплата на месте: наличными или Kaspi QR при входе на событие. Для тарифа — по счёту после звонка.</li>
+   <li>После перевода нажмите «Я оплатил(а)». Статус «оплачен» ставит организатор после проверки, обычно в течение 2 часов.</li>
+  </ul>
+  <h3>Получение</h3>
+  <ul>
+   <li>Билет электронный: страница заказа и письмо на почту. На входе — номер заказа и удостоверение студента.</li>
+   <li>Тариф включается в день подтверждения оплаты, доступ к кабинету клуба приходит на почту организатора.</li>
+  </ul>
+  <h3>Возврат</h3>
+  <ul>
+   <li>Неоплаченный заказ можно отменить на его странице в любой момент.</li>
+   <li>Оплаченный билет: при отмене не позднее чем за 24 часа до начала возвращаем 100% в течение 3 рабочих дней на тот же Kaspi. Позже — только если организатор найдёт замену из листа ожидания.</li>
+   <li>Событие отменено или перенесено клубом — возвращаем 100% без заявления.</li>
+   <li>Тариф: отказ в течение 3 дней после оплаты — возврат 100%.</li>
+  </ul>
+  <p>Заявка на возврат — через <a href="/contacts">форму обратной связи</a> с номером заказа.</p>
+ </section>
+</div>
+
+<div class="page" id="p-notfound">
+ <section class="notfound">
+  <p class="big404">404</p>
+  <h1>Такой страницы нет</h1>
+  <p class="muted">Возможно, ссылка устарела или в адресе опечатка.</p>
+  <div class="actions"><a class="btn" href="/">На главную</a><a class="btn ghost" href="/tickets">Билеты</a><a class="btn ghost" href="/events">Афиша</a></div>
+ </section>
+</div>
+
 <div class="page" id="p-privacy">
  <section class="prose">
-  <h2>Как мы храним данные</h2>
+  <h1>Как мы храним данные</h1>
   <p>Pople — студенческий проект. Здесь простым языком написано, какие данные мы собираем, кто их видит и как их удалить.</p>
 
   <h3>Что мы собираем</h3>
@@ -772,7 +967,7 @@
 
   <h3>Твои права</h3>
   <ul>
-   <li>Изменить имя, курс, специальность и ник — в <a href="#profile">профиле</a>.</li>
+   <li>Изменить имя, курс, специальность и ник — в <a href="/profile">профиле</a>.</li>
    <li>Удалить аккаунт — там же. Вместе с ним стираются переписки, оценки, сдачи, результаты и записи экзаменов.</li>
   </ul>
 
@@ -780,27 +975,36 @@
   <p>Никому не продаём и не используем для рекламы. Чтобы платформа работала, данные проходят через сервисы: Brevo (отправка письма с кодом — ему передаётся только адрес почты), Railway (сервер и база данных) и Vercel (сам сайт). Cookies и рекламные трекеры мы не используем; вход запоминается в хранилище твоего браузера.</p>
 
   <h3>Вопросы</h3>
-  <p>Напиши нам через <a href="#home" data-scroll="lead-form">форму на главной</a>. Pople не является официальным ресурсом Almaty Management University.</p>
+  <p>Напиши нам через <a href="/" data-scroll="lead-form">форму на главной</a>. Pople не является официальным ресурсом Almaty Management University.</p>
  </section>
 </div>
 </main>
 
-<footer><div class="wrap">Pople — студенческий проект для AlmaU. Не является официальным ресурсом Almaty Management University. · <a href="#privacy">Как мы храним данные</a></div></footer>
+<footer>
+ <div class="wrap foot">
+  <div class="foot-brand"><a href="/" class="logo"><img src="/img/logo.png" alt="Pople" width="36" height="36" loading="lazy"><span>Pop<b>le</b></span></a>
+   <p>Студенческий проект для AlmaU. Не является официальным ресурсом Almaty Management University.</p></div>
+  <nav aria-label="Покупателям"><b>Покупателям</b><a href="/tickets">Билеты</a><a href="/pricing">Тарифы для клубов</a><a href="/refund">Оплата и возврат</a><a href="/offer">Публичная оферта</a></nav>
+  <nav aria-label="О проекте"><b>О проекте</b><a href="/about">О нас</a><a href="/contacts">Контакты</a><a href="/faq">Вопросы и ответы</a><a href="/privacy">Политика конфиденциальности</a></nav>
+ </div>
+</footer>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script src="js/core.js" defer></script>
-<script src="js/public.js" defer></script>
-<script src="js/auth.js" defer></script>
-<script src="js/home.js" defer></script>
-<script src="js/chat.js" defer></script>
-<script src="js/people.js" defer></script>
-<script src="js/academics.js" defer></script>
-<script src="js/teaching.js" defer></script>
-<script src="js/exam.js" defer></script>
-<script src="js/profile.js" defer></script>
-<script src="js/admin.js" defer></script>
-<script src="js/clubs.js" defer></script>
-<script src="js/main.js" defer></script>
+<script src="/js/core.js" defer></script>
+<script src="/js/public.js" defer></script>
+<script src="/js/auth.js" defer></script>
+<script src="/js/home.js" defer></script>
+<script src="/js/chat.js" defer></script>
+<script src="/js/people.js" defer></script>
+<script src="/js/academics.js" defer></script>
+<script src="/js/teaching.js" defer></script>
+<script src="/js/exam.js" defer></script>
+<script src="/js/profile.js" defer></script>
+<script src="/js/admin.js" defer></script>
+<script src="/js/clubs.js" defer></script>
+<script src="/js/shop.js" defer></script>
+<script src="/js/analytics.js" defer></script>
+<script src="/js/main.js" defer></script>
 </body>
 </html>

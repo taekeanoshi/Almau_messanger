@@ -29,8 +29,8 @@ function clubTile(c) {
   return `<article class="tile ${c.wide ? "wide" : ""}"><div class="art" style="background:${G(c.colors)}"></div>${badge(c.logo, c.emoji, c.name)}
     ${c.instagram ? `<a class="ig" href="https://instagram.com/${esc(c.instagram)}" target="_blank" rel="noopener">@${esc(c.instagram)}</a>` : ""}
     <h3>${esc(c.name)}</h3><p>${esc(c.description)}</p>
-    <div class="chips">${c.partner ? `<span>🤝 Партнёр Pople</span>` : ""}${c.activities.map(x => `<span>${esc(x)}</span>`).join("")}</div>
-    <div class="row">${c.partner ? `<a class="btn sm" href="${esc(c.page || "#summit")}">${esc(c.cta || "🏔 Походы и запись")}</a>` : ""}${followBtn(c.id)}</div></article>`;
+    <div class="chips">${c.partner ? `<span>${ic("users")} Партнёр Pople</span>` : ""}${c.activities.map(x => `<span>${esc(x)}</span>`).join("")}</div>
+    <div class="row">${c.partner ? `<a class="btn sm" href="${esc(toPath(c.page || "/summit"))}">${esc(c.cta || ic("mountain") + " Походы и запись")}</a>` : ""}${followBtn(c.id)}</div></article>`;
 }
 
 function eventTile(e) {
@@ -39,8 +39,8 @@ function eventTile(e) {
     <div class="date">${esc(e.date)}</div><h3>${esc(e.title)}</h3><p>${esc(e.description)}</p>
     <div class="who">${esc(e.host)}<span class="going-count"></span></div>
     <div class="actions">
-      <button type="button" class="btn sm ghost going-btn" data-going="${going ? 1 : 0}">${going ? "✅ Иду" : "Отметиться, что иду"}</button>
-      <button type="button" class="btn sm ghost" data-find-company="${esc(e.id)}">🎟 Найти компанию</button>
+      <button type="button" class="btn sm ghost going-btn" data-going="${going ? 1 : 0}">${going ? (ic("check") + " Иду") : "Отметиться, что иду"}</button>
+      <button type="button" class="btn sm ghost" data-find-company="${esc(e.id)}">${ic("ticket")} Найти компанию</button>
     </div></article>`;
 }
 
@@ -48,7 +48,7 @@ function eventTile(e) {
 function requireStudentAccount(what) {
   if (!chatToken) {
     toast(`Чтобы ${what}, сначала войдите или зарегистрируйтесь.`);
-    location.hash = "#login";
+    navigate("/login");
     return false;
   }
   if (!isStudentLike()) {
@@ -67,7 +67,7 @@ async function markGoing(eventId, going) {
 function updateGoingButton(tile, going, count) {
   const btn = tile.querySelector(".going-btn");
   btn.dataset.going = going ? "1" : "0";
-  btn.textContent = going ? "✅ Иду" : "Отметиться, что иду";
+  btn.innerHTML = going ? ic("check") + " Иду" : "Отметиться, что иду";
   const countEl = tile.querySelector(".going-count");
   if (countEl && count != null) countEl.textContent = ` · идут: ${count}`;
 }
@@ -119,7 +119,7 @@ async function fetchJson(url) {
 let siteEvents = null, siteClubs = [];
 async function loadClubsAndEvents() {
   try {
-    const [clubs, allEvents] = await Promise.all([fetchJson("data/clubs.json"), fetchJson("data/events.json")]);
+    const [clubs, allEvents] = await Promise.all([fetchJson("/data/clubs.json"), fetchJson("/data/events.json")]);
     const events = upcomingEvents(allEvents);
     siteEvents = events;
     siteClubs = clubs;
@@ -143,11 +143,15 @@ function initLeadForm() {
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const btn = form.querySelector("button[type=submit]");
+    const data = Object.fromEntries(new FormData(form).entries());
+    if ((data.name || "").trim().length < 2 || (data.contact || "").trim().length < 5) { status.textContent = "Укажите имя и телефон или почту."; return; }
+    if (!form.elements.consent.checked) { status.textContent = "Отметьте согласие на обработку данных."; return; }
     status.textContent = "Отправляем…";
     btn.disabled = true;
     try {
-      await sendLead(Object.fromEntries(new FormData(form).entries()));
-      status.textContent = "Спасибо! Мы скоро свяжемся с вами.";
+      await sendLead(data);
+      goal("form_submit");
+      status.textContent = "Спасибо! Ответим в течение дня по указанному контакту.";
       form.reset();
     } catch (err) {
       status.textContent = explain(err, "Не получилось отправить. Попробуйте ещё раз чуть позже.");
@@ -167,17 +171,17 @@ function fmtStart(iso) {
 
 function hikeActions(h, mine) {
   if (h.going == null) return "";  // данные из запасного файла, а не с сервера — записаться нельзя
-  if (!chatToken) return `<a class="btn sm" href="#login" data-login-return="event/${esc(h.id)}">Войти, чтобы записаться</a>`;
+  if (!chatToken) return `<a class="btn sm" href="/login" data-login-return="event/${esc(h.id)}">Войти, чтобы записаться</a>`;
   if (mine) {
     const state = mine.my_status === "going"
       ? `<span class="pill ok">Вы записаны</span>`
       : `<span class="pill warn">В листе ожидания${mine.waitlist_position ? ` · №${mine.waitlist_position}` : ""}</span>`;
     const checkin = mine.active
       ? (mine.checked_in ? `<span class="pill ok">Спуск отмечен</span>`
-        : `<button type="button" class="btn sm" data-hike-checkin="${esc(h.id)}">✅ Я спустился</button>`) : "";
+        : `<button type="button" class="btn sm" data-hike-checkin="${esc(h.id)}">${ic("check")} Я спустился</button>`) : "";
     const confirm = mine.confirm_needed
       ? `<div class="confirm-box"><b>Событие уже скоро. Придёте?</b><div class="row">
-          <button type="button" class="btn sm" data-hike-confirm="${esc(h.id)}" data-answer="yes">✅ Приду</button>
+          <button type="button" class="btn sm" data-hike-confirm="${esc(h.id)}" data-answer="yes">${ic("check")} Приду</button>
           <button type="button" class="btn sm ghost" data-hike-confirm="${esc(h.id)}" data-answer="no">Не смогу — отдать место</button></div></div>`
       : mine.confirmed ? `<span class="pill ok">Подтвердили, что придёте</span>` : "";
     return `${confirm}<div class="row">${state}${checkin}
@@ -197,10 +201,10 @@ function hikeCard(h, mine, clubName = "") {
   const pct = live ? Math.min(100, Math.round(h.going * 100 / h.capacity)) : 0;
   return `<article class="hike">
     <div class="when">${esc(fmtStart(h.start))}${clubName ? ` · ${esc(clubName)}` : ""}</div>
-    <h3>${isHike ? "" : (EVENT_KIND_ICON[h.kind] || "") + " "}${esc(h.title)}${h.demo ? `<span class="demo-tag">Пример</span>` : ""}</h3>
+    <h3>${isHike ? "" : (EVENT_KIND_ICON[h.kind] || "") + " "}${esc(h.title)}</h3>
     ${h.route ? `<p>${esc(h.route)}</p>` : ""}
-    <div class="meta">${isHike ? `<span>🥾 ${esc(h.difficulty)}</span>` : ""}<span>⏱ ~${esc(String(h.duration_hours).replace(".", ","))} ч</span><span>💰 ${esc(h.price)}</span></div>
-    <p>📍 ${isHike ? "Сбор" : "Место"}: ${esc(h.meeting_point || "уточняется")}</p>
+    <div class="meta">${isHike ? `<span>${ic("mountain")} ${esc(h.difficulty)}</span>` : ""}<span>${ic("timer")} ~${esc(String(h.duration_hours).replace(".", ","))} ч</span><span>${ic("wallet")} ${esc(h.price)}</span></div>
+    <p>${ic("pin")} ${isHike ? "Сбор" : "Место"}: ${esc(h.meeting_point || "уточняется")}</p>
     <div class="spots">${esc(spots)}</div>
     ${live ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ""}
     ${hikeActions(h, mine)}
@@ -219,7 +223,7 @@ async function loadHikes() {
   } catch {
     try {
       const now = new Date();
-      hikes = (await fetchJson("data/hikes.json")).filter(h => h.club === "summit" && new Date(h.start) > now);
+      hikes = (await fetchJson("/data/hikes.json")).filter(h => h.club === "summit" && new Date(h.start) > now);
     } catch {
       box.innerHTML = `<div class="empty">Не удалось загрузить походы. Попробуйте позже.</div>`;
       return;
@@ -230,7 +234,7 @@ async function loadHikes() {
   const extra = Object.values(mine).filter(h => !shown.has(h.id));
   const all = [...extra, ...hikes];
   box.innerHTML = all.length ? all.map(h => hikeCard(h, mine[h.id])).join("")
-    : `<div class="empty">Ближайшие походы скоро появятся. Подпишитесь на Instagram клуба, чтобы не пропустить.</div>`;
+    : `<div class="empty">Новые походы клуб публикует за 1–2 недели. Подпишитесь на клуб, чтобы получить уведомление.</div>`;
 }
 
 async function hikeAction(hikeId, action) {
@@ -260,7 +264,7 @@ function renderSchool(school) {
   $("gear").innerHTML = school.gear.map((g, i) =>
     `<label><input type="checkbox" data-gear="${i}" ${store.get(gearKey(i)) === "1" ? "checked" : ""}> ${esc(g)}</label>`).join("");
   $("lessons").innerHTML = school.lessons.map(l =>
-    `<details class="lesson"><summary>${esc(l.emoji)} ${esc(l.title)}</summary><ul>${l.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details>`).join("");
+    `<details class="lesson"><summary>${esc(l.title)}</summary><ul>${l.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details>`).join("");
 }
 
 let schoolLoaded = false;
@@ -268,7 +272,7 @@ async function loadSummit() {
   loadHikes();
   if (schoolLoaded) return;
   try {
-    renderSchool(await fetchJson("data/school.json"));
+    renderSchool(await fetchJson("/data/school.json"));
     schoolLoaded = true;
   } catch {
     $("lessons").innerHTML = `<div class="empty">Не удалось загрузить уроки. Обновите страницу.</div>`;
@@ -320,7 +324,7 @@ function prefillPartnerForms() {
 function clubEventCard(e) {
   return `<article class="hike">
     <div class="when">${esc(e.date)}</div>
-    <h3>${esc(e.emoji)} ${esc(e.title)}</h3>
+    <h3>${esc(e.title)}</h3>
     <p>${esc(e.description)}</p>
   </article>`;
 }
@@ -332,7 +336,7 @@ function upcomingEvents(list) {
 }
 
 async function eventsList() {
-  if (!siteEvents) siteEvents = upcomingEvents(await fetchJson("data/events.json"));
+  if (!siteEvents) siteEvents = upcomingEvents(await fetchJson("/data/events.json"));
   return siteEvents;
 }
 
@@ -341,9 +345,9 @@ async function loadRemus() {
   const box = $("remus-events");
   const dtmm = `<article class="hike">
     <div class="when">Дата — у организаторов</div>
-    <h3>🎫 DTMM</h3>
+    <h3>${ic("ticket")} DTMM</h3>
     <p>Главный ивент стаи Remus. Билеты — по заявке прямо здесь.</p>
-    <a class="btn sm" href="#remus" data-scroll="remus-tickets">Купить билет на DTMM</a>
+    <a class="btn sm" href="/remus" data-scroll="remus-tickets">Купить билет на DTMM</a>
   </article>`;
   try {
     box.innerHTML = dtmm + (await eventsList()).filter(e => e.club === "remus").map(clubEventCard).join("");
@@ -395,9 +399,9 @@ async function loadMof() {
   const box = $("mof-events");
   const date = `<article class="hike">
     <div class="when">Дата — у организаторов</div>
-    <h3>🎫 MOF DATE</h3>
+    <h3>${ic("ticket")} MOF DATE</h3>
     <p>Мероприятие семьи MOF. Билеты — по заявке прямо здесь.</p>
-    <a class="btn sm" href="#mof" data-scroll="mof-tickets">Купить билет на MOF DATE</a>
+    <a class="btn sm" href="/mof" data-scroll="mof-tickets">Купить билет на MOF DATE</a>
   </article>`;
   try {
     box.innerHTML = date + (await eventsList()).filter(e => e.club === "mof").map(clubEventCard).join("");
@@ -410,11 +414,11 @@ async function loadMof() {
 function partnerCard(c) {
   return `<article class="partner-tile">
     <img src="${esc(c.logo || "img/logo.png")}" alt="Логотип ${esc(c.name)}" loading="lazy">
-    <div class="grow"><span class="partner-badge">🤝 Партнёр Pople</span><h3>${esc(c.name)}</h3>
+    <div class="grow"><span class="partner-badge">${ic("users")} Партнёр Pople</span><h3>${esc(c.name)}</h3>
       <p>${esc(c.description)}</p>
       <div class="chips" style="margin-top:10px">${(c.activities || []).map(a => `<span>${esc(a)}</span>`).join("")}</div></div>
     <div class="actions">
-      <a class="btn sm" href="${esc(c.page || "#clubs")}">${esc(c.cta || "Подробнее")}</a>
+      <a class="btn sm" href="${esc(toPath(c.page || "/clubs"))}">${esc(c.cta || "Подробнее")}</a>
       ${c.instagram ? `<a class="btn ghost sm" href="https://instagram.com/${esc(c.instagram)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : ""}
     </div></article>`;
 }
@@ -422,7 +426,7 @@ function partnerCard(c) {
 async function renderPartners() {
   const box = $("partners-list");
   if (!siteClubs.length) {
-    try { siteClubs = await fetchJson("data/clubs.json"); }
+    try { siteClubs = await fetchJson("/data/clubs.json"); }
     catch { box.innerHTML = `<div class="empty">Не удалось загрузить список. Обновите страницу.</div>`; return; }
   }
   const partners = siteClubs.filter(c => c.partner);

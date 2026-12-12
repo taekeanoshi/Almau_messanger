@@ -7,6 +7,8 @@
 const API = (document.querySelector('meta[name="pople-api"]')?.content || "").replace(/\/$/, "");
 
 const $ = id => document.getElementById(id);
+// Иконка из собственного набора (спрайт в index.html): ic("ticket") → <svg>.
+const ic = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -54,7 +56,7 @@ async function fillSpecialtySelect(form, current) {
   const extra = keep && !names.includes(keep) ? [keep] : [];
   select.innerHTML = `<option value="">Специальность (необязательно)</option>` + [...extra, ...names].map(n =>
     `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(n)}${withPlan.has(n) || extra.includes(n) ? "" : " (расписание позже)"}</option>`).join("")
-    + `<option value="${SPECIALTY_OTHER}">✏️ Моей нет в списке — напишу сам(а)</option>`;
+    + `<option value="${SPECIALTY_OTHER}">${ic("edit")} Моей нет в списке — напишу сам(а)</option>`;
   syncSpecialtyOther(form);
 }
 // «Моей нет в списке» — показываем поле, где специальность можно написать своими словами.
@@ -173,7 +175,7 @@ class ApiError extends Error {
 
 let chatToken = null, chatUser = null;
 
-async function request(path, {method = "GET", body, auth = true} = {}) {
+async function request(path, {method = "GET", body, auth = true, raw = false} = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && chatToken) headers.Authorization = `Bearer ${chatToken}`;
@@ -183,7 +185,7 @@ async function request(path, {method = "GET", body, auth = true} = {}) {
   } catch {
     throw new ApiError(0, "network");
   }
-  if (r.ok) return r;
+  if (r.ok || raw) return r;   // raw: вызывающий сам разбирает ответ с ошибками полей
   // aiohttp отдаёт причину текстом вида «403: banned» — по ней различаем похожие ошибки
   const reason = (await r.text().catch(() => "")).replace(/^\d+:\s*/, "").trim();
   if (r.status === 401 && auth && chatToken) sessionExpired();
@@ -266,8 +268,7 @@ function onSessionChanged() {
 async function logout() {
   try { await api("/api/chat/logout", {method: "POST"}); } catch {}
   clearSession();
-  location.hash = "#home";
-  route();
+  navigate("/");
 }
 
 // ---------- файлы ----------
@@ -349,13 +350,59 @@ const navTabOf = id => (PARTNER_PAGES.has(id) ? "partners" : id);
 let currentPage = null;
 function definePage(id, opts = {}) { PAGES[id] = opts; }
 
-// Часть адреса после «/» — параметры страницы: #event/<id>, #rsvp/<токен>/yes
+// Адреса без «#»: /events, /event/<id>, /order/<номер>. Части после первого «/» — параметры
+// страницы (routeArgs). Старые ссылки вида /#events (письма, закладки) переадресуем на новые.
 let routeArgs = [];
+// Заголовок и описание вкладки для каждой страницы (SEO и понятная история браузера).
+const PAGE_META = {
+  home: ["Pople — билеты на события клубов AlmaU, учёба и общение", "Студенческая платформа AlmaU: события клубов с билетами, расписание и оценки, чат с однокурсниками. Студентам бесплатно."],
+  events: ["Афиша событий клубов AlmaU — Pople", "Походы, вечеринки, игры и лекции студенческих клубов AlmaU с датами, ценами и онлайн-записью."],
+  tickets: ["Билеты на события клубов — Pople", "Купите билет на событие клуба AlmaU за 3 клика: выбор, данные, оплата на Kaspi или на месте."],
+  pricing: ["Тарифы для клубов — Pople", "Тариф «Клуб» 5 000 ₸ и «Партнёр» 10 000 ₸ в месяц: запись с лимитом мест, явка, письма участникам."],
+  clubs: ["Студенческие клубы AlmaU — Pople", "Каталог клубов AlmaU: подпишитесь, чтобы видеть их события первыми."],
+  partners: ["Клубы-партнёры Pople", "Summit Seekers, Remus, Hunters, Mafia AlmaU и MOF работают через Pople."],
+  about: ["О проекте Pople", "Кто делает Pople, зачем и что уже работает: студенческий проект AlmaU."],
+  contacts: ["Контакты Pople", "Напишите команде Pople: форма обратной связи и контакты."],
+  faq: ["Вопросы и ответы — Pople", "Оплата, возврат билетов, данные и подключение клуба: ответы на частые вопросы."],
+  offer: ["Публичная оферта — Pople", "Условия продажи билетов и тарифов на платформе Pople."],
+  refund: ["Оплата, получение и возврат — Pople", "Как оплатить заказ, получить билет и вернуть деньги."],
+  privacy: ["Политика конфиденциальности — Pople", "Какие данные хранит Pople, зачем и как их удалить."],
+  checkout: ["Оформление заказа — Pople", "Оформление билета или тарифа Pople."],
+  order: ["Ваш заказ — Pople", "Статус заказа и оплата."],
+  login: ["Вход и регистрация — Pople", "Войдите или зарегистрируйтесь в Pople."],
+  notfound: ["Страница не найдена — Pople", "Такой страницы нет."],
+};
+function setPageMeta(id) {
+  const [title, description] = PAGE_META[id] || [`${document.querySelector("#p-" + id + " h1")?.textContent || "Pople"} — Pople`, PAGE_META.home[1]];
+  document.title = title;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+  document.querySelector('link[rel="canonical"]')?.setAttribute("href", location.origin + location.pathname);
+}
+// «#summit» и «summit» → «/summit»; внешние ссылки и уже готовые пути не трогаем.
+const toPath = link => !link ? "/" : link.startsWith("#") ? "/" + link.slice(1) : link;
+const currentRaw = () => decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, "")) || "home";
+function navigate(path, {replace = false} = {}) {
+  path = toPath(path);
+  if (location.pathname + location.search !== path) history[replace ? "replaceState" : "pushState"]({}, "", path);
+  route();
+}
+let lastTracked = "";
+function trackView() {
+  const key = new Date().toDateString();
+  if (lastTracked === key) return;
+  lastTracked = key;
+  fetch(API + "/api/track", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}).catch(() => {});
+}
 function route() {
-  const raw = (location.hash || "#home").slice(1) || "home";
+  if (location.hash.length > 1 && /^#[a-z]/.test(location.hash)) {   // старые ссылки /#events → /events
+    history.replaceState({}, "", "/" + location.hash.slice(1) + location.search);
+  }
+  const raw = currentRaw();
   let [id, ...rest] = raw.split("/");
-  routeArgs = rest.map(x => { try { return decodeURIComponent(x); } catch { return x; } });
-  if (!(id in PAGES)) id = "home";
+  routeArgs = rest;
+  if (!(id in PAGES)) id = "notfound";
   const page = PAGES[id];
   if (page.auth && !chatToken) {
     try { sessionStorage.setItem("return_to", raw); } catch {}
@@ -366,12 +413,14 @@ function route() {
     id = "home";
   }
   if (currentPage && currentPage !== id && PAGES[currentPage].leave) PAGES[currentPage].leave();
-  const changed = currentPage !== id || id === "event";
+  const changed = currentPage !== id || ["event", "checkout", "order"].includes(id);
   currentPage = id;
   document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "p-" + id));
-  document.querySelectorAll("#nav-drawer .tab").forEach(x => x.classList.toggle("on", x.dataset.p === navTabOf(id)));
+  document.querySelectorAll("#nav-drawer .tab, .nav-links a").forEach(x => x.classList.toggle("on", x.dataset.p === navTabOf(id)));
   if (changed) window.scrollTo(0, 0);
   closeNavDrawer();
+  setPageMeta(id);
+  trackView();
   if (PAGES[id].enter) PAGES[id].enter();
 }
 
@@ -390,28 +439,34 @@ let unreadCount = 0;
 // Состав меню зависит от роли: сотрудникам не показываем анонимный чат, админу — добавляем админку.
 function renderNav() {
   const authed = !!chatToken;
+  document.body.classList.toggle("authed", authed);
   $("nav-auth-btn").hidden = authed;
-  $("nav-menu-btn").hidden = !authed;
   const drawer = $("nav-drawer");
-  if (!authed) { drawer.innerHTML = ""; closeNavDrawer(); return; }
+  if (!authed) {
+    const pub = (p, label, icon) => `<a class="tab ${navTabOf(currentPage) === p ? "on" : ""}" href="/${p}" data-p="${p}"><span>${ic(icon)} ${label}</span></a>`;
+    drawer.innerHTML = [pub("tickets", "Билеты", "ticket"), pub("events", "Афиша", "calendar"), pub("pricing", "Для клубов", "flag"),
+      pub("partners", "Партнёры", "users"), pub("faq", "Вопросы", "book"), pub("contacts", "Контакты", "mail"),
+      `<div class="sep"></div>`, `<a class="tab" href="/login"><span>${ic("user")} Войти или зарегистрироваться</span></a>`].join("");
+    return;
+  }
 
-  const link = (p, label, extra = "") => `<a class="tab ${navTabOf(currentPage) === p ? "on" : ""}" href="#${p}" data-p="${p}"><span>${label}</span>${extra}</a>`;
+  const link = (p, label, extra = "") => `<a class="tab ${navTabOf(currentPage) === p ? "on" : ""}" href="/${p === "home" ? "" : p}" data-p="${p}"><span>${label}</span>${extra}</a>`;
   const unread = unreadCount ? `<span class="count">${unreadCount}</span>` : "";
   const items = [
     `<div class="nav-user"><b>${esc(fullName(chatUser))}</b><span>${esc(ROLE_NAMES[chatUser.role] || "")}</span></div>`,
-    link("home", "🏠 Главная"),
-    hasRole("organizer", "admin") ? link("cabinet", "🎪 Кабинет клуба") : "",
-    hasRole("organizer") ? "" : link("academics", "🎓 Учёба"),
-    isStudentLike() ? link("chat", "💬 Анонимный чат") : "",
-    link("people", "✉️ Сообщения", unread),
+    link("home", ic("home") + " Главная"),
+    hasRole("organizer", "admin") ? link("cabinet", ic("flag") + " Кабинет клуба") : "",
+    hasRole("organizer") ? "" : link("academics", ic("cap") + " Учёба"),
+    isStudentLike() ? link("chat", ic("chat") + " Анонимный чат") : "",
+    link("people", ic("mail") + " Сообщения", unread),
     `<div class="sep"></div>`,
-    link("events", "🎉 Ивенты"),
-    link("clubs", "🎭 Клубы"),
-    link("partners", "🤝 Партнёры"),
+    link("events", ic("calendar") + " Ивенты"),
+    link("clubs", ic("flag") + " Клубы"),
+    link("partners", ic("users") + " Партнёры"),
     `<div class="sep"></div>`,
-    hasRole("admin") ? link("admin", "🛠 Админка") : "",
-    link("profile", "👤 Профиль"),
-    `<button type="button" class="tab" id="nav-logout-btn"><span>↩ Выйти</span></button>`,
+    hasRole("admin") ? link("admin", ic("sliders") + " Админка") : "",
+    link("profile", ic("user") + " Профиль"),
+    `<button type="button" class="tab" id="nav-logout-btn"><span>${ic("logout")} Выйти</span></button>`,
   ];
   drawer.innerHTML = items.join("");
   const badge = $("nav-menu-btn").querySelector(".count");
@@ -468,7 +523,19 @@ function initCore() {
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeNavDrawer(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshUnread(); });
   sessionListeners.push(syncUnreadPolling);
+  addEventListener("popstate", route);
   addEventListener("hashchange", route);
+  // Внутренние ссылки открываем без перезагрузки страницы
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank" || a.hasAttribute("download")) return;
+    const href = a.getAttribute("href");
+    if (href.startsWith("#") && href.length > 1 && /^#[a-z]/.test(href)) { e.preventDefault(); navigate(href); return; }
+    if (!href.startsWith("/") || href.startsWith("//")) return;
+    if (/\.[a-z0-9]{2,5}($|\?)/i.test(href.split("#")[0])) return;   // файлы: /sitemap.xml, /img/...
+    e.preventDefault();
+    navigate(href);
+  });
 }
 
 // Запуск — после того как все файлы разделов зарегистрировали свои страницы (см. js/main.js).
@@ -479,6 +546,6 @@ function startApp() {
   refreshMe();
   // Service worker — без него Android не предложит «Установить приложение»
   if ("serviceWorker" in navigator) {
-    addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+    addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
   }
 }

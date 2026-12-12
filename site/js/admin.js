@@ -1,7 +1,7 @@
 "use strict";
 // Админка (только роль admin): пользователи, роли, блокировки, жалобы, ключи-приглашения, заявки, походы.
 
-let adminTab = "users", adminSearchTimer = null;
+let adminTab = "orders", adminSearchTimer = null, adminOrderFilter = "";
 
 const ADMIN_TILES = [
   ["users", "аккаунтов"], ["students", "студентов"], ["teachers", "преподавателей"], ["registrars", "отдел расписания"],
@@ -134,10 +134,65 @@ async function renderAdminDemo() {
     <div class="actions"><button type="button" class="btn" data-admin-backup>⬇ Скачать резервную копию</button></div></div>`;
 }
 
-const ADMIN_TABS = {demo: renderAdminDemo, users: renderAdminUsers, reports: renderAdminReports, keys: renderAdminKeys, leads: renderAdminLeads, hikes: renderAdminHikes};
+// ---------- продажи: заказы, метрики, отзывы ----------
+const ORDER_STATUSES = [["new", "Новый"], ["paid", "Оплачен"], ["done", "Выполнен"], ["cancelled", "Отменён"]];
+const STATUS_PILL = {new: "warn", paid: "acc", done: "ok", cancelled: "bad"};
+async function renderAdminOrders() {
+  const body = $("admin-body");
+  body.innerHTML = `<div class="filters" style="margin-bottom:16px">${[["", "Все"], ...ORDER_STATUSES].map(([k, l]) =>
+    `<button type="button" data-order-filter="${k}" class="${adminOrderFilter === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="admin-orders"><div class="empty">Загрузка…</div></div>`;
+  try {
+    const {orders} = await api(`/api/admin/orders?status=${adminOrderFilter}`);
+    $("admin-orders").innerHTML = orders.length ? orders.map(o => `<div class="urow order-row">
+      <div><b>${esc(o.number)}</b> <span class="pill ${STATUS_PILL[o.status]}">${esc(o.status_name)}</span>
+        ${o.client_paid && o.status === "new" ? `<span class="pill ok">покупатель отметил оплату</span>` : ""}
+        <small>${esc(fmtDate(o.created_at))} · ${o.items.map(i => esc(i.title) + " × " + i.qty).join(", ")}</small></div>
+      <div><span>${esc(o.name)}</span><small>${esc(o.phone)}${o.email ? " · " + esc(o.email) : ""}${o.comment ? " · «" + esc(o.comment) + "»" : ""}</small></div>
+      <div><b>${money(o.total_kzt)}</b><small>${o.payment_method === "kaspi" ? "Kaspi" : "на месте / по счёту"}</small></div>
+      <select data-order-status="${esc(o.number)}" aria-label="Статус заказа">${ORDER_STATUSES.map(([k, l]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    </div>`).join("") : `<div class="empty">Заказов${adminOrderFilter ? " с таким статусом" : ""} пока нет.</div>`;
+  } catch (err) { $("admin-orders").innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить заказы."))}</div>`; }
+}
+async function renderAdminMetrics() {
+  const body = $("admin-body");
+  body.innerHTML = `<div class="empty">Загрузка…</div>`;
+  try {
+    const m = await api("/api/admin/metrics?days=30");
+    const tiles = [[m.visitors, "посетителей за 30 дней"], [m.orders, "заказов"], [m.conversion_pct + "%", "конверсия в заказ"],
+      [m.paid_orders, "оплачено"], [money(m.revenue_kzt), "выручка"], [money(m.avg_check_kzt), "средний чек"],
+      [m.rating_avg == null ? "—" : m.rating_avg + " из 5", `оценка (${m.rating_count})`]];
+    const max = Math.max(1, ...m.by_day.map(d => d.visitors));
+    const bars = m.by_day.map((d, i) => {
+      const h = Math.round(d.visitors / max * 120), x = i * 22 + 4;
+      return `<g><title>${d.day}: посетителей ${d.visitors}, заказов ${d.orders}</title>
+        <rect x="${x}" y="${136 - h}" width="16" height="${h}" rx="3" fill="var(--acc)" opacity=".8"/>
+        ${d.orders ? `<circle cx="${x + 8}" cy="${136 - h - 8}" r="4" fill="var(--acc2)"/>` : ""}</g>`;
+    }).join("");
+    body.innerHTML = `<div class="tiles">${tiles.map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("")}</div>
+      <div class="card"><h3>Посетители по дням <span class="muted small">точка — был заказ</span></h3>
+        <div style="overflow-x:auto"><svg viewBox="0 0 ${m.by_day.length * 22 + 8} 150" width="${m.by_day.length * 22 + 8}" height="150" role="img" aria-label="Посетители по дням за 30 дней">${bars}
+          <line x1="0" y1="136.5" x2="${m.by_day.length * 22 + 8}" y2="136.5" stroke="var(--line)"/></svg></div>
+        <p class="muted small">Статусы: ${ORDER_STATUSES.map(([k, l]) => `${l.toLowerCase()} — ${m.status_counts[k]}`).join(", ")}. Посетитель — уникальный браузер за день, без IP и cookie.</p></div>`;
+  } catch (err) { body.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить метрики."))}</div>`; }
+}
+async function renderAdminFeedback() {
+  const body = $("admin-body");
+  try {
+    const {feedback} = await api("/api/admin/feedback");
+    body.innerHTML = feedback.length ? feedback.map(f => `<div class="card" style="margin-bottom:10px">
+      <div class="row between"><b>${f.kind === "order" ? "Оценка заказа " + esc(f.number || "") : "Сообщение с сайта"}</b>
+        <span class="muted small">${esc(fmtDate(f.created_at))}</span></div>
+      ${f.rating ? `<p class="stars-static" style="font-size:20px">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</p>` : ""}
+      <p style="margin:6px 0">${esc(f.message || "без комментария")}</p>
+      <p class="muted small" style="margin:0">${esc(f.name)}${f.contact ? " · " + esc(f.contact) : ""}</p></div>`).join("")
+      : `<div class="empty">Отзывов и сообщений пока нет.</div>`;
+  } catch (err) { body.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить отзывы."))}</div>`; }
+}
+
+const ADMIN_TABS = {orders: renderAdminOrders, metrics: renderAdminMetrics, feedback: renderAdminFeedback, demo: renderAdminDemo, users: renderAdminUsers, reports: renderAdminReports, keys: renderAdminKeys, leads: renderAdminLeads, hikes: renderAdminHikes};
 
 function showAdminTab(tab) {
-  adminTab = tab in ADMIN_TABS ? tab : "users";
+  adminTab = tab in ADMIN_TABS ? tab : "orders";
   document.querySelectorAll("[data-admin-tab]").forEach(b => b.classList.toggle("on", b.dataset.adminTab === adminTab));
   ADMIN_TABS[adminTab]();
 }
@@ -152,6 +207,15 @@ function initAdmin() {
   });
 
   document.addEventListener("change", async e => {
+    const st = e.target.closest("[data-order-status]");
+    if (st) {
+      try {
+        await api("/api/admin/orders/status", {method: "POST", body: {number: st.dataset.orderStatus, status: st.value}});
+        toast(`Заказ ${st.dataset.orderStatus}: статус изменён, покупателю ушло письмо.`, "ok");
+      } catch (err) { fail(err, "Не получилось изменить статус."); }
+      renderAdminOrders();
+      return;
+    }
     const select = e.target.closest("[data-admin-role]");
     if (!select) return;
     try {
@@ -174,6 +238,8 @@ function initAdmin() {
   document.addEventListener("click", async e => {
     const tabBtn = e.target.closest("[data-admin-tab]");
     if (tabBtn) { showAdminTab(tabBtn.dataset.adminTab); return; }
+    const of = e.target.closest("[data-order-filter]");
+    if (of) { adminOrderFilter = of.dataset.orderFilter; renderAdminOrders(); return; }
 
     const banBtn = e.target.closest("[data-admin-ban]");
     if (banBtn) {

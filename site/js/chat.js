@@ -25,7 +25,7 @@ function renderSearchScreen() {
   if (pendingEventId) {
     $("chat-event-banner-text").textContent = `Ищем компанию на «${eventTitle(pendingEventId)}» — соединим только с тем, кто тоже ищет компанию на этот ивент.`;
   }
-  $("search-btn").textContent = pendingEventId ? "🎟 Найти компанию на ивент" : "🔍 Найти собеседника";
+  $("search-btn").innerHTML = pendingEventId ? ic("ticket") + " Найти компанию на ивент" : ic("search") + " Найти собеседника";
   chatSection("chat-search");
 }
 
@@ -91,7 +91,7 @@ function startChatSearch() {
 // Вызывается с афиши и с главной: «Найти компанию» на конкретный ивент.
 function startCompanySearch(eventId) {
   pendingEventId = eventId;
-  if (location.hash === "#chat") enterChat(); else location.hash = "#chat";
+  if (currentRaw() === "chat") enterChat(); else navigate("/chat");
 }
 
 async function sendChatPhoto(file) {

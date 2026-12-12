@@ -86,7 +86,7 @@ function initProfile() {
       await api("/api/chat/account/delete", {method: "POST", body: {password}});
       clearSession();
       toast("Аккаунт удалён.");
-      location.hash = "#home";
+      navigate("/");
       route();
     } catch (err) {
       fail(err, "Не получилось удалить аккаунт.", {403: "Пароль введён неверно — аккаунт не удалён.",

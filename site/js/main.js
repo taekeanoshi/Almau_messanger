@@ -11,4 +11,5 @@ initTeaching();
 initProfile();
 initAdmin();
 initClubs();
+initShop();
 startApp();

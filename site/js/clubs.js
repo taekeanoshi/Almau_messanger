@@ -2,7 +2,7 @@
 // Клубная система: подписки, «Мои клубы» на главной, события клубов с записью,
 // колокольчик уведомлений и кабинет организатора.
 
-const EVENT_KIND_ICON = {hike: "🏔", party: "🎉", game: "🎲", lecture: "🎤", tickets: "🎫"};
+const EVENT_KIND_ICON = {hike: ic("mountain"), party: ic("calendar"), game: ic("dice"), lecture: ic("mic"), tickets: ic("ticket")};
 const fmtAt = iso => fmtStart(iso);   // «24 октября, сб, 07:00»
 const proTag = `<span class="pro-tag" title="Во время пилота открыто всем клубам">в тарифе «Клуб»</span>`;
 
@@ -10,14 +10,14 @@ const proTag = `<span class="pro-tag" title="Во время пилота отк
 let myFollowing = new Set();
 function followBtn(clubId) {
   const on = myFollowing.has(clubId);
-  return `<button type="button" class="btn sm ${on ? "ghost" : ""}" data-follow="${esc(clubId)}" data-on="${on ? 1 : 0}">${on ? "✓ Вы подписаны" : "＋ Подписаться"}</button>`;
+  return `<button type="button" class="btn sm ${on ? "ghost" : ""}" data-follow="${esc(clubId)}" data-on="${on ? 1 : 0}">${on ? ic("check") + " Вы подписаны" : ic("plus") + " Подписаться"}</button>`;
 }
 function paintFollowButtons() {
   document.querySelectorAll("[data-follow]").forEach(b => {
     const on = myFollowing.has(b.dataset.follow);
     b.dataset.on = on ? 1 : 0;
     b.classList.toggle("ghost", on);
-    b.textContent = on ? "✓ Вы подписаны" : "＋ Подписаться";
+    b.innerHTML = on ? ic("check") + " Вы подписаны" : ic("plus") + " Подписаться";
   });
 }
 async function loadFollowing() {
@@ -30,7 +30,7 @@ async function loadFollowing() {
   } catch { return null; }
 }
 async function toggleFollow(btn) {
-  if (!chatToken) { toast("Чтобы подписаться на клуб, сначала войдите."); location.hash = "#login"; return; }
+  if (!chatToken) { toast("Чтобы подписаться на клуб, сначала войдите."); navigate("/login"); return; }
   const follow = btn.dataset.on !== "1";
   try {
     const {following} = await api(`/api/clubs/${encodeURIComponent(btn.dataset.follow)}/follow`, {method: "POST", body: {follow}});
@@ -43,17 +43,17 @@ async function toggleFollow(btn) {
 // ---------- «Мои клубы» на главной ----------
 function myClubsCardHtml(data) {
   if (!data || !data.following.length) {
-    return `<h3>Мои клубы<a href="#clubs">все клубы →</a></h3>${dashEmpty("Подпишись на клуб — его события будут появляться здесь.")}
-      <a class="btn sm" href="#clubs" style="margin-top:12px">Выбрать клубы</a>`;
+    return `<h3>Мои клубы<a href="/clubs">все клубы →</a></h3>${dashEmpty("Подпишись на клуб — его события будут появляться здесь.")}
+      <a class="btn sm" href="/clubs" style="margin-top:12px">Выбрать клубы</a>`;
   }
   const lines = data.feed.slice(0, 5).map(e => {
     const state = e.my_status === "going" ? `<span class="pill ok">записан(а)</span>`
       : e.my_status === "waitlist" ? `<span class="pill warn">лист ожидания · №${e.waitlist_position || "?"}</span>`
-      : e.spots_left > 0 ? `<a class="btn sm" href="#event/${esc(e.id)}">Записаться</a>`
+      : e.spots_left > 0 ? `<a class="btn sm" href="/event/${esc(e.id)}">Записаться</a>`
       : `<span class="pill">мест нет</span>`;
-    return dashLine(`<a href="#event/${esc(e.id)}" class="plain">${EVENT_KIND_ICON[e.kind] || "📌"} ${esc(e.title)}</a>`, `${esc(e.club_name)} · ${esc(fmtAt(e.start))}`, state);
+    return dashLine(`<a href="/event/${esc(e.id)}" class="plain">${EVENT_KIND_ICON[e.kind] || ic("pin")} ${esc(e.title)}</a>`, `${esc(e.club_name)} · ${esc(fmtAt(e.start))}`, state);
   }).join("");
-  return `<h3>Мои клубы<a href="#clubs">все клубы →</a></h3>
+  return `<h3>Мои клубы<a href="/clubs">все клубы →</a></h3>
     <p class="muted small" style="margin:0 0 8px">${data.following.map(c => esc(c.name)).join(" · ")}</p>
     ${lines || dashEmpty("У твоих клубов пока нет ближайших событий.")}`;
 }
@@ -82,13 +82,13 @@ async function loadClubEvents() {
 // ---------- страница одного события: #event/<id> — эту ссылку клуб публикует в соцсетях ----------
 async function loadEventPage() {
   const box = $("event-box"), id = routeArgs[0];
-  if (!id) { location.hash = "#events"; return; }
+  if (!id) { navigate("/events"); return; }
   box.innerHTML = `<div class="empty">Загрузка…</div>`;
   try {
     const event = await api(`/api/hikes/${encodeURIComponent(id)}`, {auth: false});
     let mine;
     if (chatToken) { try { mine = (await api("/api/hikes/mine")).hikes.find(h => h.id === id); } catch {} }
-    if (!siteClubs.length) { try { siteClubs = await fetchJson("data/clubs.json"); } catch {} }
+    if (!siteClubs.length) { try { siteClubs = await fetchJson("/data/clubs.json"); } catch {} }
     const club = siteClubs.find(c => c.id === event.club);
     const closed = event.status !== "open";
     box.innerHTML = `
@@ -96,13 +96,13 @@ async function loadEventPage() {
         ${followBtn(club.id)}</div>` : ""}
       ${closed ? `<div class="banner">Это событие отменено организатором.</div>` : hikeCard(event, mine, "")}
       <div class="row" style="margin-top:14px">
-        <button type="button" class="btn ghost sm" data-copy-link="${esc(location.origin + location.pathname + "#event/" + id)}">🔗 Скопировать ссылку</button>
-        <a class="btn ghost sm" href="#events">Все события</a>
+        <button type="button" class="btn ghost sm" data-copy-link="${esc(location.origin + "/event/" + id)}">${ic("link")} Скопировать ссылку</button>
+        <a class="btn ghost sm" href="/events">Все события</a>
       </div>`;
     if (chatToken) loadFollowing();
   } catch (err) {
     box.innerHTML = `<div class="empty">${esc(explain(err, "Событие не найдено.", {404: "Такого события нет — возможно, его удалили."}))}
-      <br><a class="btn sm" href="#events" style="margin-top:12px">Смотреть все события</a></div>`;
+      <br><a class="btn sm" href="/events" style="margin-top:12px">Смотреть все события</a></div>`;
   }
 }
 
@@ -114,10 +114,10 @@ async function loadRsvpPage() {
   box.innerHTML = `<div class="empty">Сохраняем ответ…</div>`;
   try {
     const r = await api("/api/rsvp", {method: "POST", auth: false, body: {token, answer}});
-    box.innerHTML = `<div class="card rsvp-card"><h2>${r.answer === "yes" ? "✅ Ждём вас!" : "Место освобождено"}</h2>
+    box.innerHTML = `<div class="card rsvp-card"><h2>${r.answer === "yes" ? (ic("check") + " Ждём вас!") : "Место освобождено"}</h2>
       <p>${esc(r.title)} · ${esc(r.when)}</p>
       <p class="muted">${r.answer === "yes" ? "Организатор видит, что вы подтвердили." : "Спасибо, что предупредили: место получит первый из листа ожидания."}</p>
-      <a class="btn" href="#event/${esc(r.event_id)}">Открыть событие</a></div>`;
+      <a class="btn" href="/event/${esc(r.event_id)}">Открыть событие</a></div>`;
   } catch (err) {
     box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось сохранить ответ.", {404: "Ссылка уже не действует: возможно, вы уже ответили или запись отменена."}))}</div>`;
   }
@@ -133,7 +133,7 @@ let notifTimer = null, notifUnread = 0;
 function paintBell() {
   const bell = $("nav-bell");
   bell.hidden = !chatToken;
-  bell.innerHTML = `🔔${notifUnread ? `<span class="count">${notifUnread}</span>` : ""}`;
+  bell.innerHTML = `${ic("bell")}${notifUnread ? `<span class="count">${notifUnread}</span>` : ""}`;
   bell.setAttribute("aria-label", notifUnread ? `Уведомления: ${notifUnread} новых` : "Уведомления");
 }
 async function refreshNotifications(render = false) {
@@ -144,7 +144,7 @@ async function refreshNotifications(render = false) {
     paintBell();
     if (render) {
       $("notif-panel").innerHTML = `<div class="notif-head"><b>Уведомления</b></div>` + (data.items.length
-        ? data.items.map(n => `<a class="notif ${n.unread ? "unread" : ""}" href="${esc(n.link || "#home")}">
+        ? data.items.map(n => `<a class="notif ${n.unread ? "unread" : ""}" href="${esc(toPath(n.link || "/"))}">
             <span>${esc(n.text)}</span><small>${esc(fmtWhen(n.at))}</small></a>`).join("")
         : `<div class="empty" style="margin:10px">Пока тихо. Сюда придут подтверждения записи, напоминания и новости клубов.</div>`);
     }
@@ -177,13 +177,13 @@ function cabinetEventRow(e, past) {
   const fill = `${e.going} из ${e.capacity}${e.waitlist ? ` · в ожидании ${e.waitlist}` : ""}`;
   const turnout = past ? (e.turnout != null ? `<span class="pill ok">явка ${e.turnout}%</span>` : `<span class="pill">явка не отмечена</span>`) : "";
   return `<div class="cab-event" data-id="${esc(e.id)}">
-    <div class="grow"><b>${EVENT_KIND_ICON[e.kind] || "📌"} ${esc(e.title)}${e.demo ? `<span class="demo-tag">Пример</span>` : ""}</b>
+    <div class="grow"><b>${EVENT_KIND_ICON[e.kind] || ic("pin")} ${esc(e.title)}</b>
       <small>${esc(fmtAt(e.start))} · ${esc(e.meeting_point || "место уточняется")}</small>
       <div class="bar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(e.going * 100 / e.capacity))}%"></i></div>
       <small>Записались: ${fill}${!past && e.confirmed ? ` · подтвердили: ${e.confirmed}` : ""} ${turnout}</small></div>
     <div class="row cab-actions">
-      <button type="button" class="btn sm" data-cab-signups="${esc(e.id)}">👥 Список</button>
-      ${past ? "" : `<button type="button" class="btn sm ghost" data-copy-link="${esc(e.link)}">🔗 Ссылка для соцсетей</button>`}
+      <button type="button" class="btn sm" data-cab-signups="${esc(e.id)}">${ic("users")} Список</button>
+      ${past ? "" : `<button type="button" class="btn sm ghost" data-copy-link="${esc(e.link)}">${ic("link")} Ссылка для соцсетей</button>`}
       ${past ? "" : `<button type="button" class="btn sm ghost" data-cab-edit="${esc(e.id)}">Изменить</button>`}
       <button type="button" class="btn sm ghost" data-cab-dup="${esc(e.id)}">Повторить через неделю</button>
       ${past ? "" : `<button type="button" class="btn sm ghost" data-cab-cancel="${esc(e.id)}">Отменить</button>`}
@@ -219,7 +219,7 @@ function renderCabinet() {
   ].map(([label, value]) => `<div class="card stat"><b>${value}</b><span>${label}</span></div>`).join("");
   $("cab-form-box").innerHTML = cabinetEditing !== null ? cabinetFormHtml(cabinetEditing || null) : "";
   $("cab-upcoming").innerHTML = c.upcoming.length ? c.upcoming.map(e => cabinetEventRow(e, false)).join("")
-    : `<div class="empty">Ближайших событий нет. Нажмите «＋ Новое событие» — запись откроется сразу.</div>`;
+    : `<div class="empty">Ближайших событий нет. Нажмите «${ic("plus")} Новое событие» — запись откроется сразу.</div>`;
   $("cab-past").innerHTML = c.past.length ? c.past.map(e => cabinetEventRow(e, true)).join("")
     : `<div class="empty">Прошедших событий пока нет.</div>`;
 }
@@ -258,12 +258,12 @@ async function loadCabinetSignups(eventId) {
     const {event, signups} = await api(`/api/organizer/events/${encodeURIComponent(eventId)}/signups${cabinetQuery()}`);
     const going = signups.filter(s => s.status === "going"), waiting = signups.filter(s => s.status === "waitlist");
     const SRC = {ig: "Instagram", tg: "Telegram", share: "по ссылке", web: "сайт", "сайт": "сайт", demo: "пример"};
-    const row = s => `<div class="roster-row"><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.phone)} · ${esc(SRC[s.src] || s.src)}${s.confirmed ? " · ✅ подтвердил(а)" : ""}${s.checked_in ? " · спуск отмечен" : ""}</small></span>
+    const row = s => `<div class="roster-row"><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.phone)} · ${esc(SRC[s.src] || s.src)}${s.confirmed ? " · " + ic("check") + " подтвердил(а)" : ""}${s.checked_in ? " · спуск отмечен" : ""}</small></span>
       ${s.status === "going"
         ? `<label class="att"><input type="checkbox" data-cab-att="${s.user_id}" ${s.attended ? "checked" : ""}> пришёл</label>`
         : `<span class="pill warn">ожидание · №${s.waitlist_position}</span>`}</div>`;
     box.innerHTML = `<div class="card">
-      <h3>${esc(event.title)} · ${esc(fmtAt(event.start))}<a href="#cabinet" id="cab-signups-close">закрыть ✕</a></h3>
+      <h3>${esc(event.title)} · ${esc(fmtAt(event.start))}<a href="/cabinet" id="cab-signups-close">закрыть ✕</a></h3>
       <p class="muted small" style="margin:0 0 10px">Идут: ${event.going} из ${event.capacity} · лист ожидания: ${event.waitlist} · подтвердили: ${event.confirmed} · пришли: <b id="cab-attended">${event.attended}</b></p>
       <p class="muted small" style="margin:0 0 10px">Откуда пришли: ${Object.entries(event.sources).map(([k, v]) => `${esc(SRC[k] || k)} — ${v}`).join(", ") || "—"}</p>
       <div class="row" style="margin-bottom:12px">

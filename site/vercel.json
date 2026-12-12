@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://almaumessanger-production.up.railway.app https://*.up.railway.app; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://mc.yandex.ru; media-src 'self' blob:; connect-src 'self' https://almaumessanger-production.up.railway.app https://*.up.railway.app https://mc.yandex.ru wss://mc.yandex.ru; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://mc.yandex.ru; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -28,6 +28,22 @@
           "value": "max-age=31536000"
         }
       ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ],
+  "cleanUrls": false,
+  "rewrites": [
+    {
+      "source": "/((?!api/|css/|js/|img/|data/|.*\\.[a-z0-9]+$).*)",
+      "destination": "/index.html"
     }
   ]
 }

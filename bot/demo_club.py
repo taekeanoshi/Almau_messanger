@@ -48,6 +48,19 @@ def _ensure_event(db: Database, hike_id: str, **fields) -> None:
         db.hikes.create(hike_id=hike_id, demo=True, **fields)
 
 
+def _ensure_rolling(db: Database, hike_id: str, start: datetime, **fields) -> None:
+    """Демо-событие, которое всегда впереди: если его дата прошла, при старте переносим её
+    на следующую подходящую — афиша и витрина билетов не пустеют со временем."""
+    fmt = "%Y-%m-%dT%H:%M"
+    hike = db.hikes.get(hike_id)
+    if hike is None:
+        db.hikes.create(hike_id=hike_id, demo=True, start_at=start.strftime(fmt), **fields)
+    elif hike.demo and hike.end < datetime.now(TZ):
+        with db.conn:
+            db.conn.execute("UPDATE hikes SET start_at = ?, status = 'open' WHERE id = ?", (start.strftime(fmt), hike_id))
+            db.conn.execute("DELETE FROM hike_signups WHERE hike_id = ? AND src != 'demo'", (hike_id,))
+
+
 def _sign(db: Database, hike_id: str, user_id: int, name: str, phone: str, at: datetime, attended: bool = False) -> None:
     key = hike_key(user_id)
     if db.hikes.signup_of(hike_id, key) is None:
@@ -81,9 +94,27 @@ def seed_demo_club(db: Database) -> bool:
     _ensure_event(db, "summit-demo-past", club_id="summit", title="Осенний поход (прошедший)",
                   start_at=past_day.strftime(fmt), duration_hours=6, meeting_point="У главного входа AlmaU",
                   route="Лёгкий маршрут в горах Заилийского Алатау", capacity=15, price="Бесплатно", kind="hike")
-    _ensure_event(db, "mafia-demo-1", club_id="mafia", title="Пятничная мафия",
-                  start_at=next_friday.strftime(fmt), duration_hours=3, meeting_point="Антикафе, адрес у организатора",
-                  route="Новичкам объясняют правила, опыт не нужен", capacity=6, price="Бесплатно", kind="game")
+    _ensure_rolling(db, "mafia-demo-1", next_friday, club_id="mafia", title="Пятничная мафия",
+                    duration_hours=3, meeting_point="Антикафе, адрес у организатора",
+                    route="Новичкам объясняют правила, опыт не нужен", capacity=6, price="Бесплатно", kind="game")
+    # Платные события для витрины билетов. Цены — ориентир для показа: организатор меняет их в кабинете клуба.
+    next_saturday = today + timedelta(days=(5 - today.weekday()) % 7 or 7)
+    _ensure_rolling(db, "summit-weekend", next_saturday, club_id="summit", title="Поход выходного дня",
+                    duration_hours=7, meeting_point="Сбор у главного входа AlmaU, трансфер в горы",
+                    route="Лёгкий маршрут в Заилийском Алатау, 8 км, набор 450 м. Трансфер туда и обратно включён",
+                    capacity=20, price="3 000 ₸", kind="hike")
+    _ensure_rolling(db, "summit-winter", next_saturday + timedelta(days=15), club_id="summit",
+                    title="Зимний поход с лекцией о безопасности", duration_hours=8,
+                    meeting_point="Сбор у главного входа AlmaU", capacity=15, price="4 000 ₸", kind="hike",
+                    route="Час теории о лавинах и снаряжении, затем маршрут 6 км. Трансфер и чай на привале включены")
+    _ensure_rolling(db, "remus-dtmm", (next_friday + timedelta(days=7)).replace(hour=21, minute=0), club_id="remus",
+                    title="DTMM — вечеринка Remus", duration_hours=4, meeting_point="Клуб в центре Алматы, адрес в билете",
+                    route="Вечеринка для студентов: DJ-сет, фотозона, вход только с билетом и удостоверением",
+                    capacity=120, price="5 000 ₸", kind="party")
+    _ensure_rolling(db, "mof-date", (today + timedelta(days=10)).replace(hour=19, minute=0), club_id="mof",
+                    title="MOF DATE", duration_hours=3, meeting_point="Антикафе, адрес в билете",
+                    route="Вечер быстрых знакомств MOF: 6 раундов по 7 минут, чай и десерт включены",
+                    capacity=40, price="4 000 ₸", kind="tickets")
 
     extras = db.conn.execute(
         "SELECT id, first_name, last_name, phone FROM web_users WHERE is_demo = 1 AND role = 'student' AND id != ? "

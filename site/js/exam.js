@@ -11,9 +11,9 @@ let examRun = null;                     // идущий сейчас экзам�
 
 function examPills(ex) {
   return `<span class="row" style="margin:6px 0">
-    ${ex.time_limit_minutes ? `<span class="pill">⏱ ${ex.time_limit_minutes} мин</span>` : `<span class="pill">без лимита времени</span>`}
-    ${ex.require_recording ? `<span class="pill acc">🎥 запись экрана</span>` : ""}
-    ${ex.require_camera ? `<span class="pill acc">📷 снимки с веб-камеры</span>` : ""}
+    ${ex.time_limit_minutes ? `<span class="pill">${ic("timer")} ${ex.time_limit_minutes} мин</span>` : `<span class="pill">без лимита времени</span>`}
+    ${ex.require_recording ? `<span class="pill acc">${ic("video")} запись экрана</span>` : ""}
+    ${ex.require_camera ? `<span class="pill acc">${ic("camera")} снимки с веб-камеры</span>` : ""}
     <span class="pill">считаются выходы из окна</span></span>`;
 }
 

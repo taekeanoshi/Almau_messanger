@@ -7,7 +7,10 @@
 - Сервер: Python 3.13, aiohttp, SQLite (`bot/db.py`, миграции колонок в `Database._migrate()`).
   Запуск: `python -m bot.api_server`. Папка называется `bot` исторически, Telegram-бота больше нет.
 - Сайт: `site/` — index.html + css/app.css + js/*.js, без фреймворков и сборки; CSP в `site/vercel.json`
-  запрещает inline-скрипты. Адрес API — в `<meta name="pople-api">`.
+  запрещает inline-скрипты. Адрес API — в `<meta name="pople-api">`. Адреса без «#» (`/events`, `/order/<номер>`):
+  роутер в `js/core.js` (`navigate()`), Vercel отдаёт index.html на любой путь (rewrites). Иконки — `ic("name")`, спрайт в index.html.
+- Продажи: `bot/shop.py` + `site/js/shop.js` (билеты и тарифы, заказы со статусами, опрос, метрики). Брендбук — `docs/session/BRAND.md`,
+  схема БД — `docs/session/SCHEMA.md`, аудит к сессии — `docs/session/AUDIT.md`.
 - Хостинг: API на Railway (Volume `/data`, `DB_PATH=/data/almau.db`), сайт на Vercel (Root Directory = site),
   письма через Brevo.
 - Тесты: `pytest -q` (все должны быть зелёными). Для интерфейса — проверка в настоящем браузере (Playwright).

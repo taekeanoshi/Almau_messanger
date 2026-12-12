@@ -15,7 +15,7 @@ const slotLabel = i => `${WEEKDAY_NAMES[i.day_of_week]}, ${esc(i.start_time)}–
 const courseIdOf = el => Number(el.closest("[data-course]").dataset.course);
 
 function fileButton(kind, id, name) {
-  return name ? `<button type="button" class="btn ghost sm" data-act="download" data-kind="${kind}" data-id="${id}" data-filename="${esc(name)}">📎 ${esc(name)}</button>` : "";
+  return name ? `<button type="button" class="btn ghost sm" data-act="download" data-kind="${kind}" data-id="${id}" data-filename="${esc(name)}">${ic("clip")} ${esc(name)}</button>` : "";
 }
 
 // ---------- расписание ----------
@@ -163,7 +163,7 @@ function embedVideo(url) {
   const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);
   if (yt) return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Видеоурок" style="width:100%;aspect-ratio:16/9;border:none;border-radius:12px;margin:8px 0" allowfullscreen loading="lazy"></iframe>`;
   if (!/^https?:\/\//i.test(url)) return "";  // не ссылка — не превращаем в кликабельную (защита от javascript:-адресов)
-  return `<a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">🎬 Открыть видео</a>`;
+  return `<a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic("video")} Открыть видео</a>`;
 }
 
 function quizHtml(lessonId, questions, attempt) {
@@ -212,7 +212,7 @@ async function loadMyCourse(details) {
     const [slot, assignments, lessons, exams] = await Promise.all([
       mySlotHtml(courseId), myAssignmentsHtml(courseId), myLessonsHtml(courseId), myExamsHtml(courseId)]);
     body.innerHTML = `
-      ${teacherId && teacherId !== chatUser.id ? `<button type="button" class="btn ghost sm" data-act="write-teacher" data-id="${teacherId}">✉️ Написать преподавателю</button>` : ""}
+      ${teacherId && teacherId !== chatUser.id ? `<button type="button" class="btn ghost sm" data-act="write-teacher" data-id="${teacherId}">${ic("mail")} Написать преподавателю</button>` : ""}
       <div class="sect"><h5>Мой день занятий</h5>${slot}</div>
       <div class="sect"><h5>Задания</h5><div data-part="assignments">${assignments}</div></div>
       <div class="sect"><h5>Видеоуроки</h5><div data-part="lessons">${lessons}</div></div>
@@ -272,9 +272,9 @@ async function startEnroll(btn) {
 
 // ---------- вкладки ----------
 const ACAD_TABS = {
-  schedule: ["🗓 Расписание", renderScheduleTab], grades: ["📊 Оценки", renderGradesTab],
-  courses: ["📚 Мои дисциплины", renderCoursesTab], catalog: ["➕ Каталог", renderCatalogTab],
-  teaching: ["👩‍🏫 Преподавание", box => renderTeachingTab(box)],
+  schedule: [ic("calendar") + " Расписание", renderScheduleTab], grades: [ic("chart") + " Оценки", renderGradesTab],
+  courses: [ic("book") + " Мои дисциплины", renderCoursesTab], catalog: [ic("plus") + " Каталог", renderCatalogTab],
+  teaching: [ic("user") + "‍" + ic("cap") + " Преподавание", box => renderTeachingTab(box)],
 };
 function availableAcadTabs() {
   const tabs = isStudentLike() ? ["schedule", "grades", "courses", "catalog"] : [];
@@ -285,7 +285,7 @@ function availableAcadTabs() {
 function showAcadTab(tab) {
   const tabs = availableAcadTabs();
   acadTab = tabs.includes(tab) ? tab : tabs[0];
-  ACAD_TABS.teaching[0] = hasRole("registrar") ? "🗓 Расписание дисциплин" : "👩‍🏫 Преподавание";
+  ACAD_TABS.teaching[0] = hasRole("registrar") ? ic("calendar") + " Расписание дисциплин" : ic("user") + "‍" + ic("cap") + " Преподавание";
   $("acad-tabs").innerHTML = tabs.map(t => `<button type="button" class="${t === acadTab ? "on" : ""}" data-acad-tab="${t}">${ACAD_TABS[t][0]}</button>`).join("");
   $("acad-tabs").hidden = tabs.length < 2;
   const box = $("acad-body");

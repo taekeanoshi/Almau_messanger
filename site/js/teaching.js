@@ -20,7 +20,7 @@ async function renderTeachingTab(box) {
     teachCaps = data;
     data.courses.sort((a, b) => (a.description === CATALOG_NOTE) - (b.description === CATALOG_NOTE));  // свои дисциплины платформы — первыми
     if (data.can_assign_teachers) teachTeachers = (await api("/api/academics/teachers")).teachers;
-    const createForm = data.can_grade ? `<details class="course"><summary><span><b>➕ Новая дисциплина</b></span></summary><div class="body">
+    const createForm = data.can_grade ? `<details class="course"><summary><span><b>${ic("plus")} Новая дисциплина</b></span></summary><div class="body">
       <form class="form" data-form="create-course">
         <div class="cols"><label>Код<input name="code" placeholder="CS101" required maxlength="20"></label>
           <label>Название<input name="title" required maxlength="200"></label></div>
@@ -107,7 +107,7 @@ function rosterSection(course, roster, schedule, grades) {
         <button class="btn sm" type="submit">Поставить</button></form>` : "";
     return `<div class="item" data-student="${s.id}"><div class="row between">
         <span><b>${esc(fullName(s))}</b> ${seenBadge(s.last_seen_at)}<br><small class="muted">${esc([courseLabel(s.course), s.specialty].filter(Boolean).join(" · "))}</small></span>
-        <span class="row">${slotSelect}<button type="button" class="btn ghost sm" data-act="write-teacher" data-id="${s.id}">✉️</button></span></div>${journal}</div>`;
+        <span class="row">${slotSelect}<button type="button" class="btn ghost sm" data-act="write-teacher" data-id="${s.id}">${ic("mail")}</button></span></div>${journal}</div>`;
   }).join("") : `<p class="muted small" style="margin:0">Пока никто не записался.</p>`;
   return `<div class="sect">${sub(`Студенты · ${roster.length}`)}${rows}
     <datalist id="grade-labels"><option value="ТК1"><option value="РК1"><option value="ТК2"><option value="РК2"><option value="Сессия"></datalist>
@@ -118,7 +118,7 @@ function rosterSection(course, roster, schedule, grades) {
 function assignmentsSection(assignments) {
   const rows = assignments.length ? assignments.map(a => `<div class="item" data-assignment="${a.id}">
       <div class="row between"><span><b>${esc(a.title)}</b>${a.due_at ? ` <span class="pill">до ${esc(fmtDate(a.due_at))}</span>` : ""}
-          ${a.file_name ? `<br><small class="muted">📎 ${esc(a.file_name)}</small>` : ""}</span>
+          ${a.file_name ? `<br><small class="muted">${ic("clip")} ${esc(a.file_name)}</small>` : ""}</span>
         <span class="row"><button type="button" class="btn ghost sm" data-act="toggle-submissions">Сдачи</button>
           <button type="button" class="btn danger sm" data-act="delete-assignment">Удалить</button></span></div>
       <div class="box" data-box="submissions" hidden></div></div>`).join("")
@@ -155,7 +155,7 @@ async function loadSubmissions(box) {
 // ---------- видеоуроки и экзамены ----------
 function lessonsSection(lessons) {
   const rows = lessons.length ? lessons.map(l => `<div class="item" data-lesson="${l.id}">
-      <div class="row between"><span><b>${esc(l.title)}</b><br><small class="muted">${[l.video_url ? "🎬 видео" : "", l.file_name ? `📎 ${esc(l.file_name)}` : ""].filter(Boolean).join(" · ") || "без материалов"}</small></span>
+      <div class="row between"><span><b>${esc(l.title)}</b><br><small class="muted">${[l.video_url ? (ic("video") + " видео") : "", l.file_name ? `${ic("clip")} ${esc(l.file_name)}` : ""].filter(Boolean).join(" · ") || "без материалов"}</small></span>
         <span class="row"><button type="button" class="btn ghost sm" data-act="toggle-questions" data-kind="quiz">Мини-тест</button>
           <button type="button" class="btn ghost sm" data-act="toggle-quiz-results">Результаты</button>
           <button type="button" class="btn danger sm" data-act="delete-lesson">Удалить</button></span></div>
@@ -174,8 +174,8 @@ function lessonsSection(lessons) {
 function examsSection(exams) {
   const rows = exams.length ? exams.map(x => `<div class="item" data-exam="${x.id}">
       <div class="row between"><span><b>${esc(x.title)}</b><br><span class="row" style="margin-top:4px">
-          ${x.time_limit_minutes ? `<span class="pill">⏱ ${x.time_limit_minutes} мин</span>` : `<span class="pill">без лимита</span>`}
-          ${x.require_recording ? `<span class="pill acc">🎥 запись экрана</span>` : ""}${x.require_camera ? `<span class="pill acc">📷 снимки камеры</span>` : ""}</span></span>
+          ${x.time_limit_minutes ? `<span class="pill">${ic("timer")} ${x.time_limit_minutes} мин</span>` : `<span class="pill">без лимита</span>`}
+          ${x.require_recording ? `<span class="pill acc">${ic("video")} запись экрана</span>` : ""}${x.require_camera ? `<span class="pill acc">${ic("camera")} снимки камеры</span>` : ""}</span></span>
         <span class="row"><button type="button" class="btn ghost sm" data-act="toggle-questions" data-kind="exam">Вопросы</button>
           <button type="button" class="btn ghost sm" data-act="toggle-exam-results">Результаты</button>
           <button type="button" class="btn danger sm" data-act="delete-exam">Удалить</button></span></div>
@@ -243,8 +243,8 @@ async function loadExamResults(box) {
         ${a.duration_seconds != null ? `<span class="pill ${a.late ? "bad" : ""}">${a.late ? "сдано после лимита · " : "длительность: "}${fmtDuration(a.duration_seconds)}</span>` : ""}
         <small class="muted">${esc(fmtWhen(a.submitted_at))}</small></div>
       <div class="actions" style="margin-top:8px">
-        ${a.has_recording ? `<button type="button" class="btn ghost sm" data-act="download" data-kind="recording" data-id="${a.id}" data-filename="exam-${a.id}.webm">🎥 Запись экрана</button>` : ""}
-        ${a.snapshot_count ? `<button type="button" class="btn ghost sm" data-act="show-snapshots" data-id="${a.id}" data-name="${esc(a.first_name + " " + a.last_name)}">📷 Снимки (${a.snapshot_count})</button>` : ""}
+        ${a.has_recording ? `<button type="button" class="btn ghost sm" data-act="download" data-kind="recording" data-id="${a.id}" data-filename="exam-${a.id}.webm">${ic("video")} Запись экрана</button>` : ""}
+        ${a.snapshot_count ? `<button type="button" class="btn ghost sm" data-act="show-snapshots" data-id="${a.id}" data-name="${esc(a.first_name + " " + a.last_name)}">${ic("camera")} Снимки (${a.snapshot_count})</button>` : ""}
         <button type="button" class="btn danger sm" data-act="reset-attempt">Разрешить пересдачу</button></div></div>`).join("");
     const pending = unfinished.map(u => `<div class="q" data-user="${u.user_id}"><div class="row between">
       <span><b>${esc(u.first_name)} ${esc(u.last_name)}</b> <span class="pill warn">начал(а) ${esc(fmtWhen(u.started_at))}, не сдал(а)</span></span>

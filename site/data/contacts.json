@@ -1,0 +1,8 @@
+{
+  "_comment": "Контакты команды для страницы «Контакты». Пустое значение — пункт не показывается. Пример: \"whatsapp\": \"+7 700 123 45 67\", \"telegram\": \"@pople_kz\", \"instagram\": \"pople.kz\", \"email\": \"team@pople.kz\"",
+  "whatsapp": "",
+  "telegram": "",
+  "instagram": "",
+  "email": "",
+  "phone": ""
+}

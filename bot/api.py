@@ -17,6 +17,7 @@ from bot.db import Database
 from bot.hikes import TZ
 from bot.hikes import now as hikes_now
 from bot.ratelimit import RateLimiter, client_ip, enforce
+from bot.shop import setup_shop
 from bot.web_chat import DEFAULT_REPORTS_TO_BAN, _hash_invite_key, _user_payload, read_json_body, require_session
 from bot.web_chat import register_routes as register_web_chat_routes
 
@@ -336,6 +337,8 @@ async def post_lead(request: web.Request) -> web.Response:
         raise web.HTTPBadRequest(reason="invalid json")
     if not isinstance(data, dict):
         raise web.HTTPBadRequest(reason="invalid json")
+    if data.get("website"):          # honeypot: скрытое поле заполняют только боты
+        raise web.HTTPBadRequest(reason="spam")
 
     name = str(data.get("name", "")).strip()[:MAX_FIELD_LEN]
     contact = str(data.get("contact", "")).strip()[:MAX_FIELD_LEN]
@@ -452,6 +455,7 @@ def build_app(db: Database, content: Content, cors_origin: str = "*",
     app.router.add_post("/api/admin/set-role", admin_set_role)
     app.router.add_post("/api/admin/rotate-invite-key", admin_rotate_invite_key)
     setup_clubs(app)
+    setup_shop(app)
     register_admin_routes(app)
     register_academics_routes(app)
     register_web_chat_routes(app, brevo_api_key=brevo_api_key, brevo_sender_email=brevo_sender_email,

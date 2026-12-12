@@ -114,9 +114,9 @@ async function pollPeopleChat() {
 async function openDirectWith(userId) {
   try {
     const body = await api("/api/chat/direct/start", {method: "POST", body: {user_id: userId}});
-    if (location.hash !== "#people") {
+    if (currentRaw() !== "people") {
       peopleOpenOnEnter = body;
-      location.hash = "#people";
+      navigate("/people");
     } else {
       openDirectChat(body.dialog_id, body.partner);
     }

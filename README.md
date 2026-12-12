@@ -72,6 +72,10 @@ python -m bot.api_server                             # API на http://localhost
    - `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` — письма с кодами через [Brevo](https://brevo.com)
      (300 писем/день бесплатно). Без них код виден только в логах сервиса.
    - `DB_PATH=/data/almau.db` и `REPORTS_TO_BAN` (по умолчанию 3), `SEED_DEMO_PEOPLE` (0 — без демо).
+   - Продажи (`bot/shop.py`): `KASPI_PHONE` и `KASPI_RECEIVER` — номер и имя получателя перевода
+     (без них покупателю предлагается только оплата на месте), `KASPI_PAY_URL` — ссылка Kaspi Pay,
+     если есть магазин; `ORDERS_EMAIL` — почта владельца для писем о заказах; `TELEGRAM_BOT_TOKEN` и
+     `TELEGRAM_CHAT_ID` — уведомления владельцу о заказах в Telegram; `SITE_URL` — адрес сайта для ссылок в письмах.
 3. **Settings → Networking → Generate Domain**, затем проверьте `<домен>/health` → `{"status":"ok"}`.
 4. Домен API пропишите в `<meta name="pople-api">` в `site/index.html` и в `connect-src` в `site/vercel.json`.
 

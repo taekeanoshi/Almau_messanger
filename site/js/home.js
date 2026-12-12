@@ -21,9 +21,9 @@ function classesCard(d) {
     body = dashEmpty("Сегодня пар нет — можно выдохнуть.");
   } else {
     body = dashEmpty("Расписание появится, когда запишешься на дисциплины.") +
-      `<a class="btn sm" href="#academics" data-acad-tab="catalog" style="margin-top:12px">Выбрать дисциплины</a>`;
+      `<a class="btn sm" href="/academics" data-acad-tab="catalog" style="margin-top:12px">Выбрать дисциплины</a>`;
   }
-  return `<div class="card"><h3>Пары сегодня · ${WEEKDAY_FULL[d.weekday].toLowerCase()}<a href="#academics" data-acad-tab="schedule" style="white-space:nowrap">вся неделя →</a></h3>${body}</div>`;
+  return `<div class="card"><h3>Пары сегодня · ${WEEKDAY_FULL[d.weekday].toLowerCase()}<a href="/academics" data-acad-tab="schedule" style="white-space:nowrap">вся неделя →</a></h3>${body}</div>`;
 }
 
 function deadlinesCard(d) {
@@ -31,12 +31,12 @@ function deadlinesCard(d) {
     a.due_at ? `<span class="pill ${a.overdue ? "bad" : "warn"}">${a.overdue ? "просрочено · " : "до "}${esc(fmtDate(a.due_at))}</span>`
       : `<span class="pill">без срока</span>`)).join("")
     : dashEmpty("Несданных заданий нет.");
-  return `<div class="card"><h3>Задания к сдаче<a href="#academics" data-acad-tab="courses">открыть →</a></h3>${body}</div>`;
+  return `<div class="card"><h3>Задания к сдаче<a href="/academics" data-acad-tab="courses">открыть →</a></h3>${body}</div>`;
 }
 
 function examsCard(d) {
   if (!d.exams.length) return "";
-  return `<div class="card"><h3>Экзамены<a href="#academics" data-acad-tab="courses">открыть →</a></h3>${
+  return `<div class="card"><h3>Экзамены<a href="/academics" data-acad-tab="courses">открыть →</a></h3>${
     d.exams.map(x => dashLine(esc(x.title), esc(x.course_code),
       x.time_limit_minutes ? `<span class="pill">${x.time_limit_minutes} мин</span>` : "")).join("")}</div>`;
 }
@@ -44,7 +44,7 @@ function examsCard(d) {
 function gradesCard(d) {
   const body = d.grades.length ? d.grades.map(g => dashLine(esc(g.label), esc(g.course_code),
     `<b>${g.score}<span class="muted"> / ${g.max_score}</span></b>`)).join("") : dashEmpty("Оценок пока нет.");
-  return `<div class="card"><h3>Последние оценки<a href="#academics" data-acad-tab="grades">все →</a></h3>${body}</div>`;
+  return `<div class="card"><h3>Последние оценки<a href="/academics" data-acad-tab="grades">все →</a></h3>${body}</div>`;
 }
 
 function attendanceCard(d) {
@@ -56,18 +56,18 @@ function attendanceCard(d) {
 
 function eventsCard(d) {
   const lines = [
-    ...d.hikes.map(h => dashLine(`${EVENT_KIND_ICON[h.kind] || "🏔"} ${esc(h.title)}`, esc(fmtStart(h.start)),
+    ...d.hikes.map(h => dashLine(`${EVENT_KIND_ICON[h.kind] || ic("mountain")} ${esc(h.title)}`, esc(fmtStart(h.start)),
       h.my_status === "going" ? `<span class="pill ok">записан(а)</span>` : `<span class="pill warn">лист ожидания</span>`)),
     ...d.events.map(e => dashLine(esc(e.title), esc(e.date),
-      `<button type="button" class="btn ghost sm" data-find-company="${esc(e.id)}">🎟 Компания</button>`)),
+      `<button type="button" class="btn ghost sm" data-find-company="${esc(e.id)}">${ic("ticket")} Компания</button>`)),
   ];
   const body = lines.length ? lines.join("") : dashEmpty("Отметься «Иду» на ивенте — он появится здесь, и можно будет найти компанию.");
-  return `<div class="card"><h3>Мои ивенты и походы<a href="#events">афиша →</a></h3>${body}</div>`;
+  return `<div class="card"><h3>Мои ивенты и походы<a href="/events">афиша →</a></h3>${body}</div>`;
 }
 
 function teachingCard(d) {
   if (!d.teaching) return "";
-  return `<div class="card"><h3>Преподавание<a href="#academics" data-acad-tab="teaching">открыть →</a></h3>
+  return `<div class="card"><h3>Преподавание<a href="/academics" data-acad-tab="teaching">открыть →</a></h3>
     ${dashLine("Дисциплин", "", `<b>${d.teaching.courses}</b>`)}
     ${dashLine("Работ ждут проверки", "", d.teaching.ungraded ? `<span class="count">${d.teaching.ungraded}</span>` : `<b>0</b>`)}</div>`;
 }
@@ -76,12 +76,12 @@ function quickActions(d) {
   const unread = d.unread ? `<span class="count">${d.unread}</span>` : "";
   const role = d.user.role;
   const buttons = [];
-  if (role === "student" || role === "admin") buttons.push(`<a class="btn" href="#chat">💬 Анонимный чат</a>`);
-  buttons.push(`<a class="btn ghost" href="#people">✉️ Сообщения${unread}</a>`);
-  buttons.push(`<a class="btn ghost" href="#academics">${role === "registrar" ? "🗓 Расписание" : "🎓 Учёба"}</a>`);
-  if (role === "student" || role === "admin") buttons.push(`<a class="btn ghost" href="#events">🎉 Ивенты</a>`);
-  if (role === "organizer") return `<a class="btn" href="#cabinet">🎪 Кабинет клуба</a><a class="btn ghost" href="#people">✉️ Сообщения${unread}</a><a class="btn ghost" href="#events">🎉 Ивенты</a>`;
-  if (role === "admin") buttons.push(`<a class="btn ghost" href="#admin">🛠 Админка</a>`);
+  if (role === "student" || role === "admin") buttons.push(`<a class="btn" href="/chat">${ic("chat")} Анонимный чат</a>`);
+  buttons.push(`<a class="btn ghost" href="/people">${ic("mail")} Сообщения${unread}</a>`);
+  buttons.push(`<a class="btn ghost" href="/academics">${role === "registrar" ? (ic("calendar") + " Расписание") : (ic("cap") + " Учёба")}</a>`);
+  if (role === "student" || role === "admin") buttons.push(`<a class="btn ghost" href="/events">${ic("calendar")} Ивенты</a>`);
+  if (role === "organizer") return `<a class="btn" href="/cabinet">${ic("flag")} Кабинет клуба</a><a class="btn ghost" href="/people">${ic("mail")} Сообщения${unread}</a><a class="btn ghost" href="/events">${ic("calendar")} Ивенты</a>`;
+  if (role === "admin") buttons.push(`<a class="btn ghost" href="/admin">${ic("sliders")} Админка</a>`);
   return buttons.join("");
 }
 
@@ -102,10 +102,10 @@ function renderDashboard(d) {
     studentCards ? `<div class="card" id="dash-clubs"><h3>Мои клубы</h3>${dashEmpty("Загрузка…")}</div>` : "",
     d.organizer_club ? `<div class="card"><h3>Кабинет клуба</h3>${dashEmpty(
       "События клуба, списки записавшихся, отметка пришедших и сообщения участникам.")}
-      <a class="btn sm" href="#cabinet" style="margin-top:12px">Открыть кабинет</a></div>` : "",
+      <a class="btn sm" href="/cabinet" style="margin-top:12px">Открыть кабинет</a></div>` : "",
     d.user.role === "registrar" ? `<div class="card"><h3>Отдел расписания</h3>${dashEmpty(
       "Расписание дисциплин, назначение преподавателей и перевод студентов между днями — в разделе «Учёба».")}
-      <a class="btn sm" href="#academics" style="margin-top:12px">Открыть расписание</a></div>` : "",
+      <a class="btn sm" href="/academics" style="margin-top:12px">Открыть расписание</a></div>` : "",
   ].join("");
   if (d.unread !== unreadCount) { unreadCount = d.unread; renderNav(); }
   if (studentCards) loadMyClubsCard();
@@ -125,7 +125,7 @@ function enterHome() {
   const authed = !!chatToken;
   $("home-landing").hidden = authed;
   $("home-dashboard").hidden = !authed;
-  if (!authed) return;
+  if (!authed) { renderHomeTickets(); return; }
   if (chatUser) {
     $("dash-hello").textContent = `Привет, ${chatUser.first_name}!`;
   }
