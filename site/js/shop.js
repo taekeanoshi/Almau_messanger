@@ -24,8 +24,8 @@ function ticketCard(t, clubs) {
   const left = soldOut ? "Мест нет" : t.left <= 5 ? `Осталось ${t.left} ${plural(t.left, "место", "места", "мест")}` : `Свободно ${t.left} из ${e.capacity}`;
   return `<article class="tk">
     <div class="tk-main">
-      <div class="tk-club">${club.logo ? `<img src="/${esc(club.logo)}" alt="${esc(club.name || "Клуб")}" width="32" height="32" loading="lazy">` : ""}<span>${esc(club.name || "Клуб")}</span></div>
-      <h3>${esc(e.title || t.title)}</h3>
+      <div class="tk-club">${club.logo ? `<img src="/${esc(club.logo)}" alt="" width="32" height="32" loading="lazy">` : ""}<span>${esc(club.name || "Клуб")}</span></div>
+      <h2 class="tk-title">${esc(e.title || t.title)}</h2>
       <p class="tk-meta">${ic("calendar")}<span>${esc(fmtStart(e.start || ""))}</span></p>
       ${e.meeting_point ? `<p class="tk-meta">${ic("pin")}<span>${esc(e.meeting_point)}</span></p>` : ""}
       <p class="tk-left ${t.left <= 5 ? "hot" : ""}">${left}</p>
@@ -60,7 +60,7 @@ async function renderHomeTickets() {
     const first = open[0];
     const cta = $("hero-cta");
     if (first && cta) cta.querySelector("span").textContent = `Купить билет от ${money(Math.min(...open.map(t => t.price_kzt)))}`;
-    if (hero) hero.innerHTML = first ? `<p class="hero-note">${ic("clock")} Ближайшее событие</p>${ticketCard(first, clubs)}
+    if (hero) hero.innerHTML = first ? `<h2 class="hero-note">${ic("clock")} Ближайшее событие</h2>${ticketCard(first, clubs)}
       <p class="hero-note muted">Нажмите «Купить» — дальше имя, телефон и способ оплаты. Всё.</p>` : "";
   } catch (err) {
     box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить билеты."))}</div>`;
@@ -228,7 +228,7 @@ function orderView(o, token) {
       <p class="muted">${item.kind === "plan" ? "Позвоним в течение дня по номеру " + esc(o.phone) + " и выставим счёт." : `Оплатите ${money(o.total_kzt)} при входе: назовите номер заказа ${esc(o.number)}.`}</p></div>`;
   }
   const ticket = o.status !== "cancelled" && e ? `<div class="tk tk-issued">
-      <div class="tk-main"><p class="kicker">Билет · ${esc(o.number)}</p><h3>${esc(e.title)}</h3>
+      <div class="tk-main"><p class="kicker">Билет · ${esc(o.number)}</p><h2 class="tk-title">${esc(e.title)}</h2>
         <p class="tk-meta">${ic("calendar")}<span>${esc(fmtStart(e.start))}</span></p>
         <p class="tk-meta">${ic("pin")}<span>${esc(e.meeting_point)}</span></p>
         <p class="tk-meta">${ic("user")}<span>${esc(o.name)} · ${item.qty} ${plural(item.qty, "место", "места", "мест")}</span></p></div>

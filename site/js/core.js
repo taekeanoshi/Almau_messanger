@@ -420,6 +420,7 @@ function route() {
   if (changed) window.scrollTo(0, 0);
   closeNavDrawer();
   setPageMeta(id);
+  document.body.classList.add("routed");
   trackView();
   if (PAGES[id].enter) PAGES[id].enter();
 }
