@@ -28,7 +28,7 @@ let clubLogos = {};  // id клуба -> путь к логотипу, для к
 function clubTile(c) {
   return `<article class="tile ${c.wide ? "wide" : ""}"><div class="art" style="background:${G(c.colors)}"></div>${badge(c.logo, c.emoji, c.name)}
     ${c.instagram ? `<a class="ig" href="https://instagram.com/${esc(c.instagram)}" target="_blank" rel="noopener">@${esc(c.instagram)}</a>` : ""}
-    <h3>${esc(c.name)}</h3><p>${esc(c.description)}</p>
+    <h2 class="t">${esc(c.name)}</h2><p>${esc(c.description)}</p>
     <div class="chips">${c.partner ? `<span>${ic("users")} Партнёр Pople</span>` : ""}${c.activities.map(x => `<span>${esc(x)}</span>`).join("")}</div>
     <div class="row">${c.partner ? `<a class="btn sm" href="${esc(toPath(c.page || "/summit"))}">${esc(c.cta || ic("mountain") + " Походы и запись")}</a>` : ""}${followBtn(c.id)}</div></article>`;
 }
@@ -414,7 +414,7 @@ async function loadMof() {
 function partnerCard(c) {
   return `<article class="partner-tile">
     <img src="${esc(c.logo || "img/logo.png")}" alt="Логотип ${esc(c.name)}" loading="lazy">
-    <div class="grow"><span class="partner-badge">${ic("users")} Партнёр Pople</span><h3>${esc(c.name)}</h3>
+    <div class="grow"><span class="partner-badge">${ic("users")} Партнёр Pople</span><h2 class="t">${esc(c.name)}</h2>
       <p>${esc(c.description)}</p>
       <div class="chips" style="margin-top:10px">${(c.activities || []).map(a => `<span>${esc(a)}</span>`).join("")}</div></div>
     <div class="actions">

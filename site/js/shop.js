@@ -85,23 +85,6 @@ async function renderTickets() {
   }
 }
 
-// ---------- /pricing ----------
-async function renderPlans() {
-  const box = $("plans");
-  try {
-    const {plans} = await loadCatalog();
-    box.innerHTML = plans.map((p, i) => `<article class="plan ${i === 1 ? "featured" : ""}">
-      ${i === 1 ? `<span class="plan-tag">Для клубов со своей страницей</span>` : ""}
-      <h2>${esc(p.title.replace("Тариф ", ""))}</h2>
-      <p class="plan-price"><b>${money(p.price_kzt)}</b><span>в месяц</span></p>
-      <p class="muted">${esc(p.description)}</p>
-      <a class="btn ${i === 1 ? "" : "ghost"}" href="/checkout/${p.id}" data-goal="click_buy">Оформить за ${money(p.price_kzt)}</a>
-    </article>`).join("");
-  } catch (err) {
-    box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить тарифы."))}</div>`;
-  }
-}
-
 // ---------- /checkout/<id> ----------
 let checkoutProduct = null, checkoutPayment = null;
 function showFieldErrors(form, errors = {}) {
@@ -335,7 +318,7 @@ async function submitContact(e) {
 
 function initShop() {
   definePage("tickets", {enter: renderTickets});
-  definePage("pricing", {enter: renderPlans});
+  definePage("pricing");   // карточки тарифов статичны в index.html (цены — bot/shop.py PLANS)
   definePage("checkout", {enter: enterCheckout});
   definePage("order", {enter: enterOrder});
   definePage("about");

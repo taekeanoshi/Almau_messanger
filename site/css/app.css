@@ -691,9 +691,14 @@ footer{margin-top:64px;background:var(--text);color:#c9c2b3;border-top:none;padd
 
 /* без прыжков вёрстки при загрузке: главная видна до запуска JS, подвал — после первой отрисовки страницы */
 main{min-height:calc(100vh - 64px)}
-main:not(:has(.page.on)) #p-home{display:block}
+main:not(:has(.page.on)) .page{display:none}
+html[data-page="about"] main:not(:has(.page.on)) #p-about,html[data-page="academics"] main:not(:has(.page.on)) #p-academics,html[data-page="admin"] main:not(:has(.page.on)) #p-admin,html[data-page="cabinet"] main:not(:has(.page.on)) #p-cabinet,html[data-page="chat"] main:not(:has(.page.on)) #p-chat,html[data-page="checkout"] main:not(:has(.page.on)) #p-checkout,html[data-page="clubs"] main:not(:has(.page.on)) #p-clubs,html[data-page="contacts"] main:not(:has(.page.on)) #p-contacts,html[data-page="event"] main:not(:has(.page.on)) #p-event,html[data-page="events"] main:not(:has(.page.on)) #p-events,html[data-page="faq"] main:not(:has(.page.on)) #p-faq,html[data-page="home"] main:not(:has(.page.on)) #p-home,html[data-page="hunters"] main:not(:has(.page.on)) #p-hunters,html[data-page="login"] main:not(:has(.page.on)) #p-login,html[data-page="mafia"] main:not(:has(.page.on)) #p-mafia,html[data-page="mof"] main:not(:has(.page.on)) #p-mof,html[data-page="notfound"] main:not(:has(.page.on)) #p-notfound,html[data-page="offer"] main:not(:has(.page.on)) #p-offer,html[data-page="order"] main:not(:has(.page.on)) #p-order,html[data-page="partners"] main:not(:has(.page.on)) #p-partners,html[data-page="people"] main:not(:has(.page.on)) #p-people,html[data-page="pricing"] main:not(:has(.page.on)) #p-pricing,html[data-page="privacy"] main:not(:has(.page.on)) #p-privacy,html[data-page="profile"] main:not(:has(.page.on)) #p-profile,html[data-page="refund"] main:not(:has(.page.on)) #p-refund,html[data-page="remus"] main:not(:has(.page.on)) #p-remus,html[data-page="rsvp"] main:not(:has(.page.on)) #p-rsvp,html[data-page="summit"] main:not(:has(.page.on)) #p-summit,html[data-page="tickets"] main:not(:has(.page.on)) #p-tickets{display:block}
 body:not(.routed) footer{visibility:hidden}
 .split-side h2.h3{font-size:24px;line-height:1.2}
 h2.hero-note{font:700 14px Manrope,system-ui,sans-serif;letter-spacing:0}
 .tk-list-placeholder{min-height:176px}
 .tk-main .tk-title{font-size:21px;margin:4px 0;line-height:1.2}
+.grid.reserve:empty{min-height:340px}
+.sub-h{font-size:22px;margin:0 0 16px}
+.tile h2.t{font-size:20px}.partner-tile h2.t{font-size:20px;margin:8px 0 6px}
+#partners-list:has(.empty){min-height:720px}

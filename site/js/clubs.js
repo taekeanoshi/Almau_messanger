@@ -75,8 +75,7 @@ async function loadClubEvents() {
     box.innerHTML = events.length
       ? events.map(e => hikeCard(e, mine[e.id], names[e.club] || "")).join("")
       : `<div class="empty">Событий с записью пока нет. Подпишись на клуб, чтобы узнать о новом первым.</div>`;
-    $("club-events-sect").hidden = false;
-  } catch { $("club-events-sect").hidden = true; }
+  } catch { box.innerHTML = `<div class="empty">Не получилось загрузить события клубов. Обновите страницу.</div>`; }
 }
 
 // ---------- страница одного события: #event/<id> — эту ссылку клуб публикует в соцсетях ----------
