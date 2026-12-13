@@ -420,6 +420,8 @@ function route() {
   if (changed) window.scrollTo(0, 0);
   closeNavDrawer();
   setPageMeta(id);
+  // Первую загрузку не анимируем (не задерживаем первый экран), дальше страницы въезжают мягко
+  if (document.body.classList.contains("routed") && changed) document.body.classList.add("nav-moved");
   document.body.classList.add("routed");
   trackView();
   if (PAGES[id].enter) PAGES[id].enter();

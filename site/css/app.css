@@ -702,3 +702,54 @@ h2.hero-note{font:700 14px Manrope,system-ui,sans-serif;letter-spacing:0}
 .sub-h{font-size:22px;margin:0 0 16px}
 .tile h2.t{font-size:20px}.partner-tile h2.t{font-size:20px;margin:8px 0 6px}
 #partners-list:has(.empty){min-height:720px}
+
+/* ===== Движение. Только transform, opacity, clip-path и background-size: вёрстка не прыгает.
+   Метафоры из бренда: маркер ведут по строке, билет кладут на стол, корешок отрывается, заказ печатается. ===== */
+:root{--e-out:cubic-bezier(.2,.75,.2,1);--e-settle:cubic-bezier(.3,1.35,.45,1)}
+@keyframes mv-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes mv-page{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mv-marker{from{background-size:0% 34%}to{background-size:100% 34%}}
+@keyframes mv-drop{0%{opacity:0;transform:translate(26px,-34px) rotate(6deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes mv-print{from{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes mv-dot{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:none;opacity:1}}
+
+/* Первый экран: маркер проводят по «за 3 клика», текст и кнопки поднимаются следом, билет падает и ложится */
+.hero2 h1 .mark{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 88%/100% 34%;animation:mv-marker .7s .35s var(--e-out) backwards}
+.hero2 .lede,.hero2 .actions,.hero2 .facts{animation:mv-rise .6s var(--e-out) backwards}
+.hero2 .lede{animation-delay:.12s}.hero2 .actions{animation-delay:.22s}.hero2 .facts{animation-delay:.34s}
+.hero2-side .tk{transform-origin:70% 0;animation:mv-drop .75s .25s var(--e-settle) backwards}
+
+/* Переход между страницами (кроме первой загрузки, её не задерживаем) */
+body.nav-moved .page.on{animation:mv-page .32s var(--e-out) backwards}
+
+/* Карточки билетов и списков: появляются по очереди, когда страница открылась или пришли данные с сервера */
+.ticket-list .tk,.page.on .grid>.card,.page.on .club-grid>*{animation:mv-rise .5s var(--e-out) backwards}
+.ticket-list .tk:nth-child(2){animation-delay:.06s}.ticket-list .tk:nth-child(3){animation-delay:.12s}
+.ticket-list .tk:nth-child(4){animation-delay:.18s}.ticket-list .tk:nth-child(n+5){animation-delay:.24s}
+
+/* Билет под рукой: карточка приподнимается, корешок с ценой чуть отходит по линии отрыва */
+.tk{transition:transform .25s var(--e-out),box-shadow .25s var(--e-out),border-color .25s}
+.tk-stub{transition:transform .3s var(--e-settle)}
+@media (hover:hover){
+ .tk:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,27,23,.10);border-color:#d3c9b5}
+ .tk:hover .tk-stub{transform:translateX(4px) rotate(.6deg)}
+ .link-arrow .ic{transition:transform .2s var(--e-out)}
+ .link-arrow:hover .ic{transform:translateX(4px)}
+}
+.btn{transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+
+/* Заказ: билет «печатается» сверху вниз, шаги статуса загораются по очереди */
+.tk-issued{animation:mv-print .7s .15s var(--e-out) backwards}
+.steps-line li.on>.ic,.steps-line li.on>i{animation:mv-dot .45s var(--e-settle) backwards}
+.steps-line li:nth-child(2).on>*:first-child{animation-delay:.15s}
+.steps-line li:nth-child(3).on>*:first-child{animation-delay:.3s}
+
+/* Блоки ниже первого экрана проявляются при прокрутке. Где браузер не умеет, они просто видны */
+@supports (animation-timeline:view()){
+ .page.on .band>.head,.page.on .qa,.page.on .compare-wrap,.page.on .split{animation:mv-rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+
+@media (prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+}
