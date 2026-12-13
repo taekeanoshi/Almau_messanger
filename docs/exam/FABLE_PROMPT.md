@@ -24,8 +24,7 @@ CSP в site/vercel.json запрещает inline-скрипты, адрес API
 Прод: сайт https://almau-messenger.vercel.app (Vercel, Root Directory = site), API https://almaumessanger-production.up.railway.app.
 
 Состояние на начало: pytest -q даёт 128 зелёных тестов. Локально покупка билета проходит от /tickets до /order/<номер>.
-На проде API отдаёт Access-Control-Allow-Origin: https://almaumessanger-site.vercel.app, поэтому сайт на almau-messenger.vercel.app
-не получает ни одного ответа. Kaspi на проде не настроен (catalog.payment.kaspi = null). Номер Яндекс Метрики пустой.
+Kaspi на проде не настроен (catalog.payment.kaspi = null). Номер Яндекс Метрики пустой.
 Переменные Railway меняет команда, у тебя к ним доступа нет.
 </context>
 
@@ -33,10 +32,9 @@ CSP в site/vercel.json запрещает inline-скрипты, адрес API
 Сделай задачи ниже по порядку. Каждая задача закончена, когда выполнены её проверки. После каждой законченной задачи:
 `pytest -q` зелёный, коммит на русском с понятным описанием, пуш в main.
 
-P0. CORS на несколько адресов.
-В bot/api.py и bot/api_server.py CORS_ORIGIN должен принимать список через запятую. Если Origin запроса есть в списке,
-верни его в Access-Control-Allow-Origin и добавь Vary: Origin. Если списка нет или там "*", поведение как сейчас.
-Добавь тесты: разрешённый адрес, второй разрешённый адрес, чужой адрес, preflight OPTIONS.
+P0. Проверка прода одним скриптом.
+CORS уже исправлен (коммит «CORS: сайт получает ответы API…», тесты в tests/test_cors.py): CORS_ORIGIN принимает список через запятую,
+а адрес https://almau-messenger.vercel.app и SITE_URL разрешены всегда. Этот код не переписывай.
 Добавь tools/check_prod.py: запрашивает /api/shop/catalog и /api/events с заголовком Origin сайта, печатает статус, CORS-заголовок,
 число билетов и тарифов, включён ли Kaspi, и заканчивается кодом 1, если сайт не сможет прочитать ответ.
 В docs/README.md в чек-лист запуска впиши точное значение: CORS_ORIGIN=https://almau-messenger.vercel.app,https://almaumessanger-site.vercel.app

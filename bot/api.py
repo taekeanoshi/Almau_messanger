@@ -4,6 +4,7 @@ import asyncio
 import dataclasses
 import hmac
 import logging
+import os
 import secrets
 from datetime import datetime, timedelta
 
@@ -42,8 +43,33 @@ SECURITY_HEADERS = {
 }
 
 
+# Адреса сайта, которым API отвечает всегда, даже если CORS_ORIGIN на сервере задан старый.
+SITE_ORIGINS = ("https://almau-messenger.vercel.app",)
+
+
+def _parse_origins(value: str) -> tuple[str, ...] | None:
+    """CORS_ORIGIN: один адрес или список через запятую. None значит «любой сайт» (*)."""
+    items = [o.strip().rstrip("/") for o in (value or "").split(",") if o.strip()]
+    if not items or "*" in items:
+        return None
+    site = os.getenv("SITE_URL", "").strip().rstrip("/")
+    for extra in (*SITE_ORIGINS, site):
+        if extra and extra not in items:
+            items.append(extra)
+    return tuple(items)
+
+
+def _pick_origin(allowed: tuple[str, ...] | None, request_origin: str) -> str:
+    if allowed is None:
+        return "*"
+    origin = (request_origin or "").rstrip("/")
+    return origin if origin in allowed else allowed[0]
+
+
 def _add_cors_headers(resp: web.StreamResponse, allowed_origin: str) -> None:
     resp.headers["Access-Control-Allow-Origin"] = allowed_origin
+    if allowed_origin != "*":
+        resp.headers["Vary"] = "Origin"
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     # Authorization обязателен: сайт (Vercel) и API (Railway) — разные домены, и без него
     # браузер на preflight блокирует каждый запрос с Bearer-токеном, то есть всё после входа.
@@ -60,9 +86,12 @@ def _add_common_headers(resp: web.StreamResponse, allowed_origin: str) -> None:
     resp.headers.setdefault("Cache-Control", "no-store")
 
 
-def _cors_middleware(allowed_origin: str):
+def _cors_middleware(cors_origin: str):
+    allowed = _parse_origins(cors_origin)
+
     @web.middleware
     async def middleware(request: web.Request, handler):
+        allowed_origin = _pick_origin(allowed, request.headers.get("Origin", ""))
         if request.method == "OPTIONS":
             resp = web.Response()
             _add_common_headers(resp, allowed_origin)
