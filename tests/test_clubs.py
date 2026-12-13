@@ -63,9 +63,38 @@ def test_student_sees_followed_clubs_and_waitlist():
     run(go())
 
 
-def test_organizer_manages_only_own_club():
+def test_public_demo_organizer_is_read_only(monkeypatch):
+    """Пароль демо-организатора лежит в открытом репозитории: такой вход смотрит кабинет, но ничего не меняет
+    и не видит телефоны участников, пока на сервере не задан свой DEMO_LOGIN_PASSWORD."""
+    monkeypatch.delenv("DEMO_LOGIN_PASSWORD", raising=False)
+
     async def go():
         client, db = make()
+        async with client:
+            org, _ = await login(client, ORGANIZER_EMAIL, DEFAULT_ORGANIZER_PASSWORD)
+            over = await (await client.get("/api/organizer/overview", headers=org)).json()
+            assert over["demo_readonly"] is True
+            event_id = over["upcoming"][0]["id"]
+            resp = await client.post("/api/organizer/events", headers=org, json={
+                "title": "Чужая шутка", "start_at": "2027-01-15T18:00", "capacity": 2, "meeting_point": "Где-то"})
+            assert resp.status == 403
+            for path, body in [(f"/api/organizer/events/{event_id}", {"title": "Взлом"}),
+                               (f"/api/organizer/events/{event_id}/cancel", {}),
+                               (f"/api/organizer/events/{event_id}/duplicate", {"days": 7}),
+                               (f"/api/organizer/events/{event_id}/message", {"text": "спам"}),
+                               (f"/api/organizer/events/{event_id}/attendance", {"user_id": 1, "present": True})]:
+                assert (await client.post(path, headers=org, json=body)).status == 403, path
+            assert db.hikes.get(event_id).status != "cancelled" and db.hikes.get(event_id).title != "Взлом"
+            rows = (await (await client.get(f"/api/organizer/events/{event_id}/signups", headers=org)).json())["signups"]
+            assert rows and all("•" in r["phone"] for r in rows if r["phone"])
+
+    run(go())
+
+
+def test_organizer_manages_only_own_club(monkeypatch):
+    async def go():
+        client, db = make()
+        monkeypatch.setenv("DEMO_LOGIN_PASSWORD", "own-secret")   # свой пароль на сервере снимает режим «только просмотр»
         async with client:
             org, _ = await login(client, ORGANIZER_EMAIL, DEFAULT_ORGANIZER_PASSWORD)
             student, _ = await login(client, STUDENT_EMAIL, DEFAULT_STUDENT_PASSWORD)
@@ -126,7 +155,7 @@ def test_waitlist_promotion_notifies_next_person():
     run(go())
 
 
-def test_reminder_rsvp_no_frees_place_for_waitlist():
+def test_reminder_rsvp_no_frees_place_for_waitlist(monkeypatch):
     """За сутки — напоминание с «приду / не смогу»; «не смогу» отдаёт место первому из листа ожидания."""
     from datetime import timedelta
     from bot.clubs import run_reminders
@@ -134,6 +163,7 @@ def test_reminder_rsvp_no_frees_place_for_waitlist():
 
     async def go():
         client, db = make()
+        monkeypatch.setenv("DEMO_LOGIN_PASSWORD", "own-secret")   # действует как настоящий организатор
         async with client:
             org, _ = await login(client, ORGANIZER_EMAIL, DEFAULT_ORGANIZER_PASSWORD)
             student, me = await login(client, STUDENT_EMAIL, DEFAULT_STUDENT_PASSWORD)
@@ -163,9 +193,10 @@ def test_reminder_rsvp_no_frees_place_for_waitlist():
     run(go())
 
 
-def test_partner_leads_reach_the_club_organizer():
+def test_partner_leads_reach_the_club_organizer(monkeypatch):
     async def go():
         client, db = make()
+        monkeypatch.setenv("DEMO_LOGIN_PASSWORD", "own-secret")   # действует как настоящий организатор
         async with client:
             uid = db.conn.execute("SELECT id FROM web_users WHERE email = ?", (ORGANIZER_EMAIL,)).fetchone()["id"]
             db.set_web_user_role_by_id(uid, "organizer", "mafia")

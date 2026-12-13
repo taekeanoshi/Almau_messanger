@@ -284,6 +284,13 @@ async function loadCabinet() {
   try {
     cabinet = await api("/api/organizer/overview" + cabinetQuery());
     renderCabinet();
+    let note = $("cab-demo-ro");
+    if (cabinet.demo_readonly && !note) {
+      note = Object.assign(document.createElement("p"), {id: "cab-demo-ro", className: "muted small cab-demo-note"});
+      note.textContent = "Демо-вход с общим паролем: кабинет только для просмотра, телефоны участников скрыты. Настоящий организатор создаёт и меняет события, пишет участникам и отмечает явку.";
+      $("cab-stats").before(note);
+    }
+    if (note) note.hidden = !cabinet.demo_readonly;
     loadCabinetOrders();
     loadCabinetLeads();
     if (cabinetOpenEvent) loadCabinetSignups(cabinetOpenEvent);

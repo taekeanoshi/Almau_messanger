@@ -208,6 +208,7 @@ async function apiBlob(path) {
 function explain(err, fallback = "Не получилось. Попробуйте ещё раз.", specific = {}) {
   if (!(err instanceof ApiError)) { console.error(err); return fallback; }
   if (specific[err.status]) return specific[err.status];
+  if (err.status === 403 && /^demo account/.test(err.reason)) return "Демо-вход только для просмотра: менять события и писать участникам может настоящий организатор.";
   if (err.status === 0) return "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.";
   if (err.status === 401) return "Сессия закончилась — войдите снова.";
   if (err.status === 429) return "Слишком много попыток. Подождите немного и повторите.";

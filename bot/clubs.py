@@ -338,6 +338,27 @@ def _organizer_club(request: web.Request) -> tuple[dict, str]:
     raise web.HTTPForbidden(reason="organizer role required")
 
 
+def demo_readonly(user) -> bool:
+    """Демо-организатор с паролем из открытого репозитория: под ним может войти кто угодно. Такой вход только
+    смотрит кабинет: не меняет и не отменяет события, не пишет участникам и видит их телефоны скрытыми.
+    Свой пароль в DEMO_LOGIN_PASSWORD снимает ограничение (так же устроен demo_limited в bot/shop.py)."""
+    return bool(user["is_demo"]) and not os.getenv("DEMO_LOGIN_PASSWORD", "")
+
+
+def _organizer_club_rw(request: web.Request) -> tuple[dict, str]:
+    """Как _organizer_club, но для действий, которые что-то меняют или рассылают."""
+    user, club_id = _organizer_club(request)
+    if demo_readonly(user):
+        raise web.HTTPForbidden(reason="demo account is read-only")
+    return user, club_id
+
+
+def _hide_phone(phone: str) -> str:
+    digits = [i for i, ch in enumerate(phone or "") if ch.isdigit()]
+    hidden = set(digits[4:-2])
+    return "".join("•" if i in hidden else ch for i, ch in enumerate(phone or ""))
+
+
 def _own_event(request: web.Request, club_id: str):
     hike = request.app["db"].hikes.get(request.match_info["event_id"])
     if hike is None or hike.club_id != club_id:
@@ -404,7 +425,7 @@ def _parse_event(data: dict, partial: bool = False) -> dict:
 
 
 async def organizer_overview(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    user, club_id = _organizer_club(request)
     db: Database = request.app["db"]
     club = _club(request.app["content"], club_id)
     events = [_event_row(db, h) for h in db.hikes.for_club(club_id) if h.status != "cancelled"]
@@ -418,11 +439,12 @@ async def organizer_overview(request: web.Request) -> web.Response:
         "avg_turnout": round(sum(rated) / len(rated)) if rated else None,
         "upcoming": upcoming, "past": past,
         "kinds": EVENT_KINDS, "difficulties": list(DIFFICULTIES),
+        "demo_readonly": demo_readonly(user),
     })
 
 
 async def organizer_create(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     fields = _parse_event(await read_json_body(request))
     fields.setdefault("price", "Бесплатно")
@@ -435,7 +457,7 @@ async def organizer_create(request: web.Request) -> web.Response:
 
 
 async def organizer_update(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     before = _own_event(request, club_id)
     fields = _parse_event(await read_json_body(request), partial=True)
@@ -451,7 +473,7 @@ async def organizer_update(request: web.Request) -> web.Response:
 
 
 async def organizer_cancel(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     hike = _own_event(request, club_id)
     notified = notify_signups(db, hike.id, f"Событие «{hike.title}» ({when(hike)}) отменено организатором.",
@@ -462,7 +484,7 @@ async def organizer_cancel(request: web.Request) -> web.Response:
 
 async def organizer_duplicate(request: web.Request) -> web.Response:
     """Копия события через N дней (по умолчанию через неделю) — для регулярных встреч."""
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     src = _own_event(request, club_id)
     data = await read_json_body(request)
@@ -491,10 +513,13 @@ def _signup_rows(db: Database, hike_id: str) -> list[dict]:
 
 
 async def organizer_signups(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    user, club_id = _organizer_club(request)
     db: Database = request.app["db"]
     hike = _own_event(request, club_id)
     rows = _signup_rows(db, hike.id)
+    if demo_readonly(user):
+        for r in rows:
+            r["phone"] = _hide_phone(r["phone"])
     if request.query.get("format") == "csv":
         buf = io.StringIO()
         writer = csv.writer(buf, delimiter=";")
@@ -510,7 +535,7 @@ async def organizer_signups(request: web.Request) -> web.Response:
 
 
 async def organizer_attendance(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     hike = _own_event(request, club_id)
     data = await read_json_body(request)
@@ -525,7 +550,7 @@ async def organizer_attendance(request: web.Request) -> web.Response:
 
 async def organizer_message(request: web.Request) -> web.Response:
     """Сообщение всем записанным на событие — приходит в колокольчик на сайте."""
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     hike = _own_event(request, club_id)
     text = str((await read_json_body(request)).get("text", "")).strip()[:MAX_TEXT]
@@ -547,9 +572,12 @@ def _club_leads(db: Database, club_id: str) -> list:
 
 async def organizer_leads(request: web.Request) -> web.Response:
     """Заявки из форм на странице клуба (билеты, волонтёры, запись на игру)."""
-    _, club_id = _organizer_club(request)
+    user, club_id = _organizer_club(request)
     db: Database = request.app["db"]
     rows = _club_leads(db, club_id)
+    if demo_readonly(user):
+        rows = [{**dict(r), "contact": _hide_phone(r["contact"]) if any(c.isdigit() for c in r["contact"] or "")
+                 else "скрыт в демо-входе"} for r in rows]
     if request.query.get("format") == "csv":
         buf = io.StringIO()
         writer = csv.writer(buf, delimiter=";")
@@ -566,7 +594,7 @@ async def organizer_leads(request: web.Request) -> web.Response:
 
 
 async def organizer_lead_status(request: web.Request) -> web.Response:
-    _, club_id = _organizer_club(request)
+    _, club_id = _organizer_club_rw(request)
     db: Database = request.app["db"]
     status = str((await read_json_body(request)).get("status", ""))
     if status not in LEAD_STATUSES:

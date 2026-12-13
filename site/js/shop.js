@@ -90,12 +90,12 @@ async function renderHomeTickets() {
     const [{tickets}, clubs] = await Promise.all([loadCatalog(true), clubIndex()]);
     const open = tickets.filter(t => t.left > 0);
     box.innerHTML = open.length ? open.slice(0, 3).map(t => ticketCard(t, clubs)).join("")
-      : `<div class="empty">Платных событий на ближайшие недели нет — загляните в <a href="/events">афишу</a>.</div>`;
+      : `<div class="empty">Платных событий на ближайшие недели нет. Загляните в <a href="/events">афишу</a>.</div>`;
     const first = open[0];
     const cta = $("hero-cta");
     if (first && cta) cta.querySelector("span").textContent = `Купить билет от ${money(Math.min(...open.map(t => t.price_kzt)))}`;
     if (hero) hero.innerHTML = first ? `<h2 class="hero-note">${ic("clock")} Ближайшее событие</h2>${ticketCard(first, clubs)}
-      <p class="hero-note muted">Нажмите «Купить» — дальше имя, телефон и способ оплаты. Всё.</p>` : "";
+      <p class="hero-note muted">Нажмите «Купить», затем укажите имя, телефон и способ оплаты.</p>` : "";
   } catch (err) {
     box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить билеты."))}</div>`;
     if (hero) hero.innerHTML = "";
@@ -141,7 +141,7 @@ function renderCheckoutSummary() {
     <h2>${esc(e ? e.title : p.title)}</h2>
     ${e ? `<p class="tk-meta">${ic("calendar")}<span>${esc(fmtStart(e.start))}</span></p><p class="tk-meta">${ic("pin")}<span>${esc(e.meeting_point)}</span></p>` : `<p class="muted small">${esc(p.description)}</p>`}
     <div class="sum-row"><span>${money(p.price_kzt)} × ${qty}</span><b>${money(checkoutTotal())}</b></div>
-    <p class="muted small">${p.kind === "plan" ? "Тариф действует 30 дней с даты оплаты." : "Билет придёт на почту, на входе — номер заказа."}</p>
+    <p class="muted small">${p.kind === "plan" ? "Тариф действует 30 дней с даты оплаты." : "Билет придёт на почту. На входе назовите номер заказа."}</p>
   </div>`;
   $("checkout-submit").textContent = `Оформить заказ на ${money(checkoutTotal())}`;
 }
