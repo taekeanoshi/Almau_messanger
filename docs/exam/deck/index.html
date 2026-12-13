@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pople. Защита проекта, IT Startups</title>
+<style>
+/* === ШРИФТЫ: те же файлы, что на сайте, лежат рядом в fonts/ (интернет не нужен) === */
+@font-face{font-family:'Literata';font-weight:600 700;font-display:block;src:url(fonts/literata-cyrillic-or3PQ6P1.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Literata';font-weight:600 700;font-display:block;src:url(fonts/literata-latin-or3PQ6P1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Manrope';font-weight:400 800;font-display:block;src:url(fonts/manrope-cyrillic-xn7gYHE4.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:400 800;font-display:block;src:url(fonts/manrope-latin-xn7gYHE4.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+
+/* === ТОКЕНЫ БРЕНДБУКА (docs/session/BRAND.md) === */
+:root{--bg:#f6f2e8;--panel:#fffdf8;--line:#e2dacb;--text:#1d1b17;--mute:#6b655a;--acc:#1f5e4a;--acc2:#e4572e;--mark:#ffe15a;--grid:#e9e2d2;
+  --e-out:cubic-bezier(.2,.75,.2,1);--e-settle:cubic-bezier(.3,1.35,.45,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#14130f;overflow:hidden}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--text)}
+
+/* === СЦЕНА 1920×1080: масштабируется целиком, вёрстка внутри не перестраивается === */
+.viewport{position:fixed;inset:0;overflow:hidden}
+.stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;margin:-540px 0 0 -960px;transform-origin:center;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;padding:112px 120px 96px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s var(--e-out),visibility 0s .35s}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s var(--e-out)}
+.slide.dark{background:var(--text);color:#f6f2e8}
+
+/* === ХРОМ СЛАЙДА: логотип, критерий, номер === */
+.chrome{position:absolute;left:120px;right:120px;top:44px;display:flex;align-items:center;gap:20px;font-size:20px;font-weight:700;color:var(--mute)}
+.chrome .logo{display:flex;align-items:center;gap:12px;font:700 24px Literata,Georgia,serif;color:var(--text)}
+.chrome .logo img{width:40px;height:40px;border-radius:10px}
+.chrome .logo b{color:var(--acc)}
+.chrome .crit{margin-left:auto;letter-spacing:.06em;text-transform:uppercase;font-size:21px;color:var(--acc)}
+.chrome .num{font-variant-numeric:tabular-nums;color:var(--mute);min-width:84px;text-align:right}
+.dark .chrome,.dark .chrome .logo,.dark .chrome .num{color:#cfc8b8}.dark .chrome .crit{color:var(--mark)}.dark .chrome .logo b{color:var(--mark)}
+
+/* === ТИПОГРАФИКА === */
+h1{font:700 92px/1.04 Literata,Georgia,serif;letter-spacing:-.02em}
+h2{font:700 72px/1.08 Literata,Georgia,serif;letter-spacing:-.015em;max-width:1560px;text-wrap:balance}
+h3{font:700 34px/1.2 Literata,Georgia,serif}
+p.lede{font-size:32px;line-height:1.45;color:var(--mute);max-width:980px;margin-top:28px}
+.kicker{font:700 22px/1.4 Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:20px}
+.mark{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 88%/100% 34%;padding:0 6px;margin:0 -6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dark .mark{color:var(--text);background-size:100% 100%;background-position:0 50%;padding:0 14px;margin:0}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.14em}
+.mute{color:var(--mute)}
+.ribbon{position:absolute;left:0;right:0;bottom:0;padding:12px 20px;background:var(--acc2);color:#fff;font:800 24px Manrope,sans-serif;text-align:center}
+.ribbon[hidden]{display:none}
+.todo{display:inline-block;font:700 .8em Manrope,sans-serif;color:var(--acc2);border:2px dashed var(--acc2);border-radius:8px;padding:2px 12px;background:#fff6f1}
+
+/* === ФИРМЕННЫЕ ПРИЁМЫ: билет с перфорацией, тетрадная клетка === */
+.tk{--notch:22px;display:flex;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;position:relative}
+.tk-main{flex:1;min-width:0;padding:30px 36px}
+.tk-stub{flex:none;width:250px;border-radius:0 14px 14px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 18px;border-left:2px dashed var(--line);position:relative;text-align:center}
+.tk-stub:before,.tk-stub:after{content:"";position:absolute;left:calc(var(--notch) / -2 - 1px);width:var(--notch);height:var(--notch);border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
+.tk-stub:before{top:calc(var(--notch) / -2 - 1px);clip-path:inset(50% 0 0 0)}
+.tk-stub:after{bottom:calc(var(--notch) / -2 - 1px);clip-path:inset(0 0 50% 0)}
+.tk-price{font:700 50px/1 Literata,Georgia,serif;white-space:nowrap}
+.tk-price small{display:block;font:500 22px Manrope,sans-serif;color:var(--mute);margin-top:10px}
+.tk.acc{border-color:var(--acc)}.tk.acc .tk-stub{background:#eef4f1}
+.paper{background-color:var(--panel);background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:36px 36px;background-position:-1px -1px;border:1.5px solid var(--line);border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--acc);color:#fff;font-weight:700;font-size:26px;padding:16px 28px;border-radius:12px}
+
+/* === РАМКИ ДЛЯ СКРИНШОТОВ === */
+.browser{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(29,27,23,.14)}
+.browser .bar{height:52px;display:flex;align-items:center;gap:9px;padding:0 20px;border-bottom:1.5px solid var(--line);background:#f1ecdf;font-size:21px;color:var(--mute)}
+.browser .bar i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.browser .bar span{margin-left:14px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 18px}
+.browser img{display:block;width:100%}
+.phone{width:300px;border:10px solid var(--text);border-radius:44px;overflow:hidden;background:var(--panel);box-shadow:0 24px 50px rgba(29,27,23,.18)}
+.phone img{display:block;width:100%;height:606px;object-fit:cover;object-position:top}
+.shot-missing{display:grid;place-items:center;text-align:center;border:3px dashed var(--acc2);border-radius:16px;color:var(--acc2);font-weight:700;font-size:24px;padding:24px;background:#fff6f1;line-height:1.4}
+
+/* === ДВИЖЕНИЕ: одна связная анимация на слайд. Маркер ведут, билет кладут на стол, шаги загораются === */
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes drop{0%{opacity:0;transform:translate(40px,-60px) rotate(7deg)}60%{opacity:1}100%{opacity:1;transform:var(--rest,none)}}
+@keyframes marker{from{background-size:0% 34%}to{background-size:100% 34%}}
+@keyframes markerfull{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes lit{from{background:var(--panel);color:var(--mute);border-color:var(--line)}to{background:var(--acc);color:#fff;border-color:var(--acc)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,600)}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.active [data-a=rise]{animation:rise .7s var(--e-out) both;animation-delay:var(--d,0s)}
+.active [data-a=drop]{animation:drop .8s var(--e-settle) both;animation-delay:var(--d,0s)}
+.active [data-a=pop]{animation:pop .5s var(--e-settle) both;animation-delay:var(--d,0s)}
+.active [data-a=fade]{animation:fade .6s ease both;animation-delay:var(--d,0s)}
+.active h1 .mark,.active h2 .mark{animation:marker .8s .45s var(--e-out) both}
+.dark.active h1 .mark{animation:markerfull .7s .45s var(--e-out) both}
+.active [data-a=lit]{animation:lit .45s var(--e-out) both;animation-delay:var(--d,0s)}
+.active [data-a=draw]{stroke-dasharray:var(--len,600);animation:draw 1.5s var(--e-out) both;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion:reduce){.slide,.slide *{animation:none!important;transition:none!important}}
+
+/* === СЛАЙД 1: проблема и клиент === */
+.s1 .cols{display:grid;grid-template-columns:1fr 700px;gap:80px;align-items:center;height:100%}
+.s1 h1{font-size:108px}
+.scraps{position:relative;height:670px}
+.scrap{position:absolute;width:400px;padding:26px 30px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;font-size:26px;line-height:1.35;box-shadow:0 14px 30px rgba(29,27,23,.08)}
+.scrap b{display:flex;align-items:center;gap:12px;font-size:22px;color:var(--mute);margin-bottom:8px;font-weight:700}
+.scrap:nth-child(1){left:0;top:0;--rest:rotate(-4deg)}
+.scrap:nth-child(2){right:0;top:140px;--rest:rotate(3deg)}
+.scrap:nth-child(3){left:50px;top:300px;--rest:rotate(-1.5deg)}
+.s1 .first{position:absolute;left:0;right:0;bottom:0}
+.s1 .first .tk-main{padding:22px 30px;font-size:25px;line-height:1.35}
+.s1 .first .tk-stub{width:210px}.s1 .first .tk-price{font-size:40px}
+
+/* === СЛАЙД 2: продукт за 5 секунд === */
+.s2 .cols{display:grid;grid-template-columns:1140px 1fr;gap:64px;margin-top:44px;align-items:start}
+.shot{position:relative;overflow:hidden}
+.s2 .shot{aspect-ratio:1320/743}
+.s2 .shot img{width:145.4545%;max-width:none;margin-left:-22.7273%}
+.pin{position:absolute;margin:-28px 0 0 -28px;width:56px;height:56px;border-radius:50%;background:var(--mark);border:3px solid var(--text);display:grid;place-items:center;font:800 26px Manrope,sans-serif;box-shadow:0 6px 14px rgba(29,27,23,.25)}
+.calls{display:flex;flex-direction:column;gap:30px;margin-top:10px}
+.call{display:flex;gap:22px;align-items:flex-start;font-size:28px;line-height:1.35}
+.call i{flex:none;width:56px;height:56px;border-radius:50%;background:var(--mark);border:3px solid var(--text);display:grid;place-items:center;font:800 26px Manrope,sans-serif;font-style:normal}
+.call b{display:block;font:700 32px Literata,Georgia,serif;margin-bottom:4px}
+.call span{color:var(--mute)}
+
+/* === СЛАЙД 3: живая покупка === */
+.s3 .row{display:flex;gap:46px;align-items:flex-start;margin-top:40px}
+.step{display:flex;flex-direction:column;align-items:center;gap:18px;width:300px}
+.step .cap{display:flex;align-items:center;gap:14px;font-weight:700;font-size:25px;align-self:flex-start;white-space:nowrap}
+.step .cap i{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--mute);display:grid;place-items:center;font-style:normal;font-weight:800}
+.step p{font-size:21px;color:var(--mute);line-height:1.35;align-self:flex-start}
+.s3 .side{margin-left:auto;width:580px;display:flex;flex-direction:column;gap:26px}
+.s3 .qr{padding:30px;display:grid;grid-template-columns:190px 1fr;gap:18px 28px;align-items:center}
+.s3 .qr .u{grid-column:1/-1;font:700 25px Manrope,sans-serif;color:var(--text);white-space:nowrap}
+.s3 .qr img{width:190px;height:190px;border-radius:8px;border:1.5px solid var(--line)}
+.s3 .qr b{font:700 30px/1.2 Literata,Georgia,serif;display:block;margin-bottom:10px}
+.s3 .qr span{font-size:22px;color:var(--mute);line-height:1.4}
+.facts{list-style:none;font-size:24px;line-height:1.4;display:flex;flex-direction:column;gap:14px}
+.facts li{display:flex;gap:14px;align-items:flex-start}
+.facts .ic{color:var(--acc);font-size:30px;margin-top:2px}
+
+/* === СЛАЙД 4: монетизация === */
+.s4 .cols{display:grid;grid-template-columns:1fr 620px;gap:64px;margin-top:56px;align-items:start}
+.plans{display:flex;flex-direction:column;gap:32px}
+.plans .tk-main{padding:36px 40px}
+
+.plans h3{margin-bottom:10px;font-size:38px}.plans p{font-size:26px;color:var(--mute);line-height:1.4}
+.receipt{padding:44px 44px 48px;font-size:27px}
+.receipt h3{margin-bottom:22px}
+.receipt dl{display:grid;grid-template-columns:1fr auto;gap:26px 20px;align-items:baseline}
+.receipt dt{color:var(--mute);line-height:1.3}
+.receipt dd{font:700 34px Literata,Georgia,serif;white-space:nowrap;text-align:right}
+.receipt dd .todo{font-size:17px}
+.receipt .sum{grid-column:1/-1;border-top:2px solid var(--text);padding-top:18px;font-weight:700;line-height:1.35}
+
+/* === СЛАЙД 5: дизайн === */
+.s5 .cols{display:grid;grid-template-columns:660px 1fr;gap:72px;margin-top:44px}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.sw{height:180px;border-radius:12px;border:1.5px solid var(--line);display:flex;align-items:flex-end;padding:12px;font-size:17px;font-weight:700;line-height:1.25}
+.spec{margin-top:34px;display:grid;gap:18px}
+.spec .mk{font:700 46px/1.1 Literata,Georgia,serif}.spec .mk .mark{animation:none}
+.spec .lit{font:700 60px/1 Literata,Georgia,serif}.spec .man{font:500 40px/1.1 Manrope,sans-serif}
+.spec small{display:block;font:500 22px Manrope,sans-serif;color:var(--mute);margin-top:8px}
+.devices{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.dev{padding:26px 30px;border:1.5px solid var(--line);border-radius:16px;background-color:var(--panel);font-size:23px;color:var(--mute);line-height:1.35}
+.dev b{display:block;font:700 29px Literata,Georgia,serif;color:var(--text);margin-bottom:6px}
+.dev.wide{grid-column:1/-1}
+.icons{display:flex;flex-wrap:wrap;gap:16px;font-size:40px;color:var(--acc);margin-top:14px}
+.clubs{display:flex;gap:14px;margin-top:14px}
+.clubs img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:1.5px solid var(--line)}
+.mini-tk{margin-top:14px;--notch:16px}.mini-tk .tk-main{padding:14px 20px;font:700 22px Literata,Georgia,serif;color:var(--text)}.mini-tk .tk-stub{width:130px;padding:10px;font:700 24px Literata,Georgia,serif;color:var(--text)}
+
+/* === СЛАЙД 6: техника === */
+.s6 .flow{display:flex;align-items:stretch;gap:0;margin-top:48px}
+.node{flex:1;padding:28px 30px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;font-size:24px;color:var(--mute);line-height:1.35}
+.node b{display:flex;align-items:center;gap:12px;font:700 32px Literata,Georgia,serif;color:var(--text);margin-bottom:8px}
+.node b .ic{color:var(--acc)}
+.arrow{flex:none;width:70px;display:grid;place-items:center;color:var(--acc);font-size:40px}
+.s6 .flow{background:var(--acc);border-radius:16px;padding:36px 40px}
+.s6 .node{background:none;border:0;padding:0;color:#dbe8e2}
+.s6 .node b{color:#fff}.s6 .node b .ic,.s6 .arrow{color:var(--mark)}
+.s6 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border-top:2px solid var(--text)}
+.s6 .fact4{background:none;border:0;border-radius:0;border-left:1.5px solid var(--line);padding:26px 28px 0}
+.s6 .fact4:first-child{border-left:0;padding-left:0}
+.fact4{padding:28px 30px 30px;font-size:24px;line-height:1.4;color:var(--mute)}
+.fact4 b{display:block;font:700 32px Literata,Georgia,serif;color:var(--text);margin-bottom:10px}
+.fact4 strong{color:var(--text)}
+
+/* === СЛАЙД 7: пользователи и метрики === */
+.s7 .cols{display:grid;grid-template-columns:1fr 880px;gap:56px;margin-top:48px;align-items:start}
+.s7 .shot{aspect-ratio:880/564}
+.s7 .shot img{width:140%;max-width:none;height:auto;margin-left:-20%}
+.big3{display:flex;flex-direction:column;gap:18px}
+.stat{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:center;padding:22px 30px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px}
+.stat b{display:block;font:700 64px/1 Literata,Georgia,serif;white-space:nowrap}
+.stat span{display:block;font-size:24px;color:var(--mute);line-height:1.3}
+.funnel{margin-top:26px;padding:28px 32px}
+.funnel h3{margin-bottom:18px}
+.funnel ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+.funnel .todo{font-size:15px}
+.funnel li{font-size:22px;color:var(--mute);line-height:1.3}
+.funnel li b{display:block;font-size:24px;margin:0 0 8px;color:var(--text)}
+
+/* === СЛАЙД 8: отзывы === */
+.s8 .cols{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:44px}
+.quotes{display:flex;flex-direction:column;gap:26px}
+.quote{padding:30px 34px;min-height:186px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;font-size:26px;line-height:1.4}
+
+.changes{padding:44px 44px 48px}
+.changes h3{margin-bottom:30px;font-size:38px}
+.changes ul{list-style:none;display:flex;flex-direction:column;gap:38px;font-size:27px;line-height:1.35}
+.changes li{display:grid;grid-template-columns:1fr 44px 1.25fr;gap:10px;align-items:start}
+.changes li span{color:var(--mute)}.changes li .ic{color:var(--acc);font-size:30px;margin-top:2px}
+.changes li b{font-weight:700}
+
+/* === СЛАЙД 9: что дальше. Тропа вверх с тремя остановками === */
+.s9 .road{position:relative;height:720px;margin-top:36px}
+.s9 .road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.s9 .road path{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.stop{position:absolute;width:500px;font-size:25px;color:var(--mute);line-height:1.4}
+.stop i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--panel);border:2px solid var(--line);font:800 28px Manrope,sans-serif;font-style:normal;color:var(--mute);margin-bottom:18px}
+.stop b{display:block;font:700 40px/1.15 Literata,Georgia,serif;color:var(--text);margin-bottom:10px}
+.stop:nth-of-type(1){left:26px;top:446px}.stop:nth-of-type(2){left:606px;top:256px}.stop:nth-of-type(3){left:1186px;top:66px}
+.s9 .later{position:absolute;right:0;bottom:0;width:470px;padding:24px 28px;font-size:22px;color:var(--mute);line-height:1.4}
+.s9 .later b{display:block;color:var(--text);font:700 26px Literata,Georgia,serif;margin-bottom:6px}
+
+/* === СЛАЙД 10: контакты === */
+.s10 .cols{display:grid;grid-template-columns:1fr 440px;gap:80px;align-items:center;height:100%}
+.s10 h1{font-size:120px;line-height:1.2}
+.s10 h1 .mark{display:inline-block;line-height:1.1;margin-top:10px}
+.s10 .url{font:700 44px Literata,Georgia,serif;color:var(--mark);margin-top:36px}
+.team{display:flex;gap:44px;margin-top:56px;font-size:24px;color:#cfc8b8;line-height:1.35}
+.team b{display:block;font:700 32px Literata,Georgia,serif;color:#f6f2e8}
+.s10 .qrbox{background:var(--panel);border-radius:24px;padding:30px;text-align:center;color:var(--text);font-weight:700;font-size:24px}
+.s10 .qrbox img{width:100%;display:block;margin-bottom:16px;border-radius:8px}
+
+/* === НАВИГАЦИЯ И ПЕЧАТЬ === */
+.progress{position:fixed;left:0;bottom:0;height:5px;background:var(--mark);transition:width .3s;z-index:5}
+.hint{position:fixed;right:16px;bottom:14px;font:500 13px Manrope,sans-serif;color:#8a8475;z-index:5;opacity:0;transition:opacity .4s}
+body.hint-on .hint{opacity:1}
+@page{size:1920px 1080px;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:none}
+  .viewport{position:static;display:block}
+  .stage{transform:none!important;position:static;margin:0;width:1920px;height:auto;overflow:visible}
+  .slide{position:relative;height:1080px;opacity:1!important;visibility:visible!important;break-after:page;page-break-after:always;overflow:hidden}
+  .slide,.slide *{animation:none!important;transition:none!important}
+  .progress,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><defs><style>symbol{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}</style></defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7.5h18V10a2 2 0 0 0 0 4v2.5H3V14a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 2.2"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2.5 19.5 7-11.5 4 6.2 2.6-3.7 5.4 9z"/><path d="m7.6 11.2 2-1 1.6 1.7"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-3.6 3.6-5.8 7.5-5.8s6.9 2.2 7.5 5.8"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.5-3.3 3-5.3 6.5-5.3s6 2 6.5 5.3"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 13.6c2.3.3 3.8 1.9 4 4.4"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.6-3.6 3.3-5.8 7-5.8 1.6 0 3 .4 4.1 1.1M18.5 13v6M15.5 16h6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L4 20z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v4.6c0 1.6 2.7 3.4 6 3.4s6-1.8 6-3.4V11M22 9v5"/></symbol><symbol id="i-mask" viewBox="0 0 24 24"><path d="M3.5 9c0-2.2 2.6-3.5 8.5-3.5s8.5 1.3 8.5 3.5c0 4.4-2 7.5-4.4 7.5-1.7 0-2.6-2-4.1-2s-2.4 2-4.1 2C5.5 16.5 3.5 13.4 3.5 9z"/><circle cx="8.8" cy="10.4" r="1.2" fill="currentColor"/><circle cx="15.2" cy="10.4" r="1.2" fill="currentColor"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3.2l1.8-2.7h6L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M15.5 7 9 13.5a2.5 2.5 0 0 0 3.5 3.5L19 10.5a4.6 4.6 0 0 0-6.5-6.5L6 10.5a6.4 6.4 0 0 0 9 9L18.5 16"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.8 1.8M9 3h6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M3.5 11.5 20.5 4l-6.6 16.5-2.6-6.6z"/><path d="m11.3 13.9 4.4-4.4"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5.5v16H14M10 8l-4 4 4 4M6 12h10"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5M5.5 4.5H18l-2.4 4.2L18 13H5.5"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.8-6.2-6.8-11.6a6.8 6.8 0 0 1 13.6 0C18.8 14.8 12 21 12 21z"/><circle cx="12" cy="9.4" r="2.4"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.1-1.1"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3.5 10v4h3.8l7.7 4.6V5.4L7.3 10z"/><path d="M18 9.3a3.8 3.8 0 0 1 0 5.4M7.5 14l1.2 5.5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-5M12.5 16V8M16.5 16v-3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5a2.5 2.5 0 0 1 2.5-2.5h12.5v15.5H7a2.5 2.5 0 0 0-2.5 2.5z"/><path d="M4.5 21V5.5M8.5 7.5h7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M5 6.5 15.5 3l1 3.5"/><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M21 11h-4a2 2 0 0 0 0 4h4"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h2.8l1.7 4.4-2.1 1.4a10.8 10.8 0 0 0 5.8 5.8l1.4-2.1 4.4 1.7v2.8a2 2 0 0 1-2.1 2A15.6 15.6 0 0 1 4.5 5.6a2 2 0 0 1 2-2.1z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19.5 6v5.6c0 4.8-3.2 8.1-7.5 9.4-4.3-1.3-7.5-4.6-7.5-9.4V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.9" cy="7.1" r=".9" fill="currentColor"/></symbol><symbol id="i-telegram" viewBox="0 0 24 24"><path d="M20.5 4.5 3.5 11.3l5.6 1.9 2 5.8 3.1-3.7 4.6 3.5z"/><path d="m9.1 13.2 11.4-8.7"/></symbol><symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4.5 19.5 5.7 16A8 8 0 1 1 8.4 18.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a4.5 4.5 0 0 1-2.7-2.7l.8-1-1-2z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M18 6l-2.6 2.6M8.6 15.4 6 18"/></symbol></svg>
+<div class="viewport"><div class="stage" id="stage">
+
+<!-- ============ 1. ПРОБЛЕМА И КЛИЕНТ ============ -->
+<section class="slide s1 active" data-notes="Дияр">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Проблема и клиент</span><span class="num">01 / 10</span></div>
+ <div class="cols">
+  <div>
+   <p class="kicker" data-a="rise">Платформа для клубов AlmaU · защита проекта</p>
+   <h1 data-a="rise" style="--d:.08s">Записались, <span class="mark">но не пришли</span></h1>
+   <p class="lede" data-a="rise" style="--d:.2s">Клуб собирает людей в формах, директе и чатах. Места считает вручную, а изменения до участников не доходят.</p>
+   <p class="lede" data-a="rise" style="--d:.3s;color:var(--text);font-weight:700">Наш клиент: организатор студенческого клуба. Для студентов Pople бесплатный.</p>
+  </div>
+  <div class="scraps">
+   <div class="scrap" data-a="drop" style="--d:.35s"><b><svg class="ic"><use href="#i-edit"/></svg>Google-форма</b>Кто записался, видно только в таблице</div>
+   <div class="scrap" data-a="drop" style="--d:.5s"><b><svg class="ic"><use href="#i-instagram"/></svg>Директ в Instagram</b>«А места ещё есть?»</div>
+   <div class="scrap" data-a="drop" style="--d:.65s"><b><svg class="ic"><use href="#i-whatsapp"/></svg>Чат в WhatsApp</b>Перенос времени тонет в переписке</div>
+   <div class="tk acc first" data-a="rise" style="--d:1s">
+    <div class="tk-main"><b>Первый клиент: горный клуб Summit Seekers</b><br><span class="mute">заплатил за подключение и инструменты клуба</span></div>
+    <div class="tk-stub"><span class="tk-price">20 000 ₸</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2. ПРОДУКТ ЗА 5 СЕКУНД ============ -->
+<section class="slide s2" data-notes="Дияр">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">UX и контент</span><span class="num">02 / 10</span></div>
+ <h2 data-a="rise">За пять секунд видно, <span class="mark">что это и как купить</span></h2>
+ <div class="cols">
+  <div class="browser" data-a="drop" style="--d:.2s">
+   <div class="bar"><i></i><i></i><i></i><span>almau-messenger.vercel.app</span></div>
+   <div class="shot"><img src="../screens/01-home-1920.png" alt="Главная страница Pople">
+    <span class="pin" data-a="pop" style="--d:1s;left:55.7%;top:26.6%">1</span>
+    <span class="pin" data-a="pop" style="--d:1.25s;left:5.8%;top:75.8%">2</span>
+    <span class="pin" data-a="pop" style="--d:1.5s;left:55.6%;top:56.8%">3</span>
+   </div>
+  </div>
+  <div class="calls">
+   <div class="call" data-a="rise" style="--d:1s"><i>1</i><div><b>Что это</b><span>Заголовок говорит прямо: билет на событие клуба.</span></div></div>
+   <div class="call" data-a="rise" style="--d:1.25s"><i>2</i><div><b>Как купить</b><span>Одна зелёная кнопка с ценой. Регистрация не нужна.</span></div></div>
+   <div class="call" data-a="rise" style="--d:1.5s"><i>3</i><div><b>Сколько стоит</b><span>Ближайшее событие с ценой и свободными местами прямо на первом экране.</span></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3. ЖИВАЯ ПОКУПКА ============ -->
+<section class="slide s3" data-notes="Дияр">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Продажа: заказ и оплата</span><span class="num">03 / 10</span></div>
+ <h2 data-a="rise">Покупка билета: <span class="mark">три&nbsp;шага</span>, без регистрации</h2>
+ <div class="row">
+  <div class="step" data-a="rise" style="--d:.3s"><div class="cap"><i data-a="lit" style="--d:.9s">1</i>Выбрать событие</div><div class="phone"><img src="../screens/02-tickets-390.png" alt="Список билетов"></div></div>
+  <div class="step" data-a="rise" style="--d:.5s"><div class="cap"><i data-a="lit" style="--d:1.5s">2</i>Имя и телефон</div><div class="phone"><img src="../screens/03-checkout-390.png" alt="Оформление заказа"></div></div>
+  <div class="step" data-a="rise" style="--d:.7s"><div class="cap"><i data-a="lit" style="--d:2.1s">3</i>Получить билет</div><div class="phone"><img src="../screens/04-order-390.png" alt="Страница заказа с билетом"></div></div>
+  <div class="side">
+   <div class="paper qr" data-a="drop" style="--d:1s"><img src="../screens/qr-tickets.png" alt="QR-код на страницу билетов"><div><b>Попробуйте сами</b><span>Наведите камеру телефона</span></div><span class="u">almau-messenger.vercel.app/tickets</span></div>
+   <ul class="facts" data-a="rise" style="--d:1.3s">
+    <li><svg class="ic"><use href="#i-wallet"/></svg><span>Оплата переводом на Kaspi или на месте</span></li>
+    <li><svg class="ic"><use href="#i-check"/></svg><span>Статусы заказа: принят, оплачен, выполнен</span></li>
+    <li><svg class="ic"><use href="#i-mail"/></svg><span>Письмо со ссылкой на заказ, если покупатель указал почту</span></li>
+    <li><svg class="ic"><use href="#i-users"/></svg><span>Организатор видит заказы своего клуба в кабинете</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 4. МОНЕТИЗАЦИЯ ============ -->
+<section class="slide s4" data-notes="Хамид">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Монетизация</span><span class="num">04 / 10</span></div>
+ <h2 data-a="rise">Студентам бесплатно. <span class="mark">Платят клубы</span></h2>
+ <div class="cols">
+  <div class="plans">
+   <div class="tk" data-a="drop" style="--d:.25s"><div class="tk-main"><h3>Тариф «Клуб»</h3><p>Кабинет организатора, запись с лимитом мест и листом ожидания, письмо «Приду / Не смогу», отметка явки, CSV</p></div><div class="tk-stub"><span class="tk-price">5 000 ₸<small>в месяц</small></span></div></div>
+   <div class="tk acc" data-a="drop" style="--d:.45s"><div class="tk-main"><h3>Тариф «Партнёр»</h3><p>Всё из «Клуба», своя страница клуба, заявки на билеты, место в «Партнёрах», отчёт по явке</p></div><div class="tk-stub"><span class="tk-price">10 000 ₸<small>в месяц</small></span></div></div>
+   <div class="tk" data-a="drop" style="--d:.65s"><div class="tk-main"><h3>Комиссия с билета</h3><p>Следующий шаг: онлайн-оплата через платёжный сервис. Бесплатные события остаются без комиссии</p></div><div class="tk-stub"><span class="tk-price">3-5%<small>план</small></span></div></div>
+  </div>
+  <div class="paper receipt" data-a="rise" style="--d:.9s">
+   <h3>Что уже есть в деньгах</h3>
+   <dl>
+    <dt>Первая выручка: подключение Summit Seekers</dt><dd>20 000 ₸</dd>
+    <dt>Сервер и хостинг в месяц</dt><dd>≈ 5 000 ₸</dd>
+    <dt>Продажа билета через сайт</dt><dd><span class="todo">ЦИФРА ОТ КОМАНДЫ</span></dd>
+    <div class="sum">Цены тарифов предложены клубам, в пилоте функции открыты бесплатно. Один клуб на тарифе «Клуб» окупает сервер.</div>
+   </dl>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 5. ДИЗАЙН ============ -->
+<section class="slide s5" data-notes="Абулхаир">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Оригинальный дизайн</span><span class="num">05 / 10</span></div>
+ <h2 data-a="rise">Свой стиль: <span class="mark">бумага, чернила, доска и маркер</span></h2>
+ <div class="cols">
+  <div data-a="rise" style="--d:.25s">
+   <div class="swatches">
+    <div class="sw" style="background:#f6f2e8">Бумага<br>#f6f2e8</div>
+    <div class="sw" style="background:#1d1b17;color:#f6f2e8">Чернила<br>#1d1b17</div>
+    <div class="sw" style="background:#1f5e4a;color:#fff">Доска<br>#1f5e4a</div>
+    <div class="sw" style="background:#ffe15a">Маркер<br>#ffe15a</div>
+    <div class="sw" style="background:#e4572e;color:#fff">Мало мест<br>#e4572e</div>
+   </div>
+   <div class="spec">
+    <div class="lit">Literata<small>заголовки: книжная антиква с кириллицей</small></div>
+    <div class="man">Manrope<small>текст и интерфейс</small></div>
+    <div class="mk"><span class="mark">Маркер</span><small>жёлтым выделяем главное в заголовке</small></div>
+   </div>
+  </div>
+  <div class="devices">
+   <div class="dev" data-a="drop" style="--d:.4s"><b>Билет с перфорацией</b>Карточка события: корешок с ценой отделён пунктиром
+    <div class="tk mini-tk"><div class="tk-main">Поход выходного дня</div><div class="tk-stub">3 000 ₸</div></div></div>
+   <div class="dev paper" data-a="drop" style="--d:.55s"><b>Тетрадная клетка</b>Фон блоков про учёбу и расчёты.<br>Шаг клетки на сайте 24 px</div>
+   <div class="dev" data-a="drop" style="--d:.7s"><b>Свои иконки</b>48 штук, сетка 24×24, линия 1,75. Эмодзи в интерфейсе нет
+    <div class="icons"><svg class="ic"><use href="#i-ticket"/></svg><svg class="ic"><use href="#i-mountain"/></svg><svg class="ic"><use href="#i-dice"/></svg><svg class="ic"><use href="#i-calendar"/></svg><svg class="ic"><use href="#i-users"/></svg><svg class="ic"><use href="#i-wallet"/></svg><svg class="ic"><use href="#i-bell"/></svg><svg class="ic"><use href="#i-cap"/></svg><svg class="ic"><use href="#i-megaphone"/></svg></div></div>
+   <div class="dev" data-a="drop" style="--d:.85s"><b>Лица клубов</b>Настоящие логотипы клубов, которые работают с нами. Стоковых и сгенерированных картинок нет
+    <div class="clubs"><img src="img/summit.webp" alt="Summit Seekers"><img src="img/remus.webp" alt="Remus"><img src="img/mof.webp" alt="MOF"><img src="img/mafia.webp" alt="Mafia AlmaU"><img src="img/hunters.webp" alt="Hunters"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 6. ТЕХНИКА ============ -->
+<section class="slide s6" data-notes="Хамид">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Техническая реализация</span><span class="num">06 / 10</span></div>
+ <h2 data-a="rise">Как это <span class="mark">устроено внутри</span></h2>
+ <div class="flow">
+  <div class="node" data-a="rise" style="--d:.25s"><b><svg class="ic"><use href="#i-home"/></svg>Сайт</b>Vercel. HTML, CSS и JS без фреймворков, шрифты лежат на сайте, работает с телефона</div>
+  <div class="arrow" data-a="fade" style="--d:.5s"><svg class="ic"><use href="#i-arrow-right"/></svg></div>
+  <div class="node" data-a="rise" style="--d:.55s"><b><svg class="ic"><use href="#i-sliders"/></svg>Сервер</b>Railway. Python, aiohttp. Пять ролей с разными правами</div>
+  <div class="arrow" data-a="fade" style="--d:.8s"><svg class="ic"><use href="#i-arrow-right"/></svg></div>
+  <div class="node" data-a="rise" style="--d:.85s"><b><svg class="ic"><use href="#i-book"/></svg>База</b>SQLite на постоянном диске. Товары, заказы, состав заказа, отзывы, просмотры</div>
+  <div class="arrow" data-a="fade" style="--d:1.1s"><svg class="ic"><use href="#i-arrow-right"/></svg></div>
+  <div class="node" data-a="rise" style="--d:1.15s"><b><svg class="ic"><use href="#i-mail"/></svg>Письма</b>Brevo: билет покупателю, напоминание за сутки, уведомление о заказе</div>
+ </div>
+ <div class="grid4">
+  <div class="fact4" data-a="rise" style="--d:1.4s"><b>Безопасность</b>Пароли PBKDF2 с солью, токены заказов и сессий хранятся в виде хеша SHA-256, запросы к базе параметризованы, CSP запрещает встроенные скрипты, лимиты запросов и honeypot на формах</div>
+  <div class="fact4" data-a="rise" style="--d:1.5s"><b>SEO</b>Чистые адреса без «#», свой title и описание у каждой страницы, sitemap.xml, robots.txt, Open Graph, разметка Organization</div>
+  <div class="fact4" data-a="rise" style="--d:1.6s"><b>Аналитика</b>Яндекс Метрика с вебвизором и событиями воронки: от клика «Купить» до оплаты. Свои метрики в админке без демо-аккаунтов</div>
+  <div class="fact4" data-a="rise" style="--d:1.7s"><b>Качество</b><strong>143 автотестов</strong> запускаются на каждый коммит в GitHub Actions. Схема базы меняется только миграциями, без потери данных</div>
+ </div>
+</section>
+
+<!-- ============ 7. ПОЛЬЗОВАТЕЛИ И МЕТРИКИ ============ -->
+<section class="slide s7" data-notes="Абулхаир">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Пользователи и валидация</span><span class="num">07 / 10</span></div>
+ <h2 data-a="rise">Кто уже пользуется и <span class="mark">что мы измеряем</span></h2>
+ <div class="cols">
+  <div>
+   <div class="big3">
+    <div class="stat" data-a="drop" style="--d:.25s"><b>5</b><span>клубов-партнёров: Summit Seekers, Remus, Hunters, Mafia AlmaU, MOF</span></div>
+    <div class="stat" data-a="drop" style="--d:.4s"><b>8 из 10</b><span>студентов пилота Summit Seekers подтвердили «Приду»</span></div>
+    <div class="stat" data-a="drop" style="--d:.55s"><b><span class="todo" style="font-size:.32em;white-space:nowrap">ЦИФРА ОТ КОМАНДЫ</span></b><span>зарегистрированных студентов без демо-аккаунтов</span></div>
+   </div>
+   <div class="paper funnel" data-a="rise" style="--d:.8s">
+    <h3>Воронка за 30 дней, из админки</h3>
+    <ol>
+     <li><b>Посетители</b><span class="todo">ЦИФРА ОТ КОМАНДЫ</span></li>
+     <li><b>Заказы</b><span class="todo">ЦИФРА ОТ КОМАНДЫ</span></li>
+     <li><b>Оплачено</b><span class="todo">ЦИФРА ОТ КОМАНДЫ</span></li>
+     <li><b>Выручка</b><span class="todo">ЦИФРА ОТ КОМАНДЫ</span></li>
+    </ol>
+   </div>
+  </div>
+  <div class="browser" data-a="drop" style="--d:.6s">
+   <div class="bar"><i></i><i></i><i></i><span>almau-messenger.vercel.app/admin</span></div>
+   <div class="shot"><img id="adm" src="../screens/07-admin-metrics-prod.png" alt="Вкладка метрик в админке">
+    <span class="ribbon" id="adm-note" hidden>Тестовый стенд. Цифры на снимке не настоящие</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 8. ОТЗЫВЫ ============ -->
+<section class="slide s8" data-notes="Абулхаир">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Отзывы</span><span class="num">08 / 10</span></div>
+ <h2 data-a="rise">Что нам сказали и <span class="mark">что мы поменяли</span></h2>
+ <div class="cols">
+  <div class="quotes">
+   <div class="quote" data-a="drop" style="--d:.25s"><span class="todo">ОТЗЫВ ОТ КОМАНДЫ: цитата, имя, клуб или курс</span></div>
+   <div class="quote" data-a="drop" style="--d:.4s"><span class="todo">ОТЗЫВ ОТ КОМАНДЫ: цитата, имя, клуб или курс</span></div>
+   <div class="quote" data-a="drop" style="--d:.55s"><span class="todo">ОТЗЫВ ОТ КОМАНДЫ: цитата, имя, клуб или курс</span></div>
+   <p class="mute" data-a="rise" style="--d:.8s;font-size:24px">Отзывы собираем на странице almau-messenger.vercel.app/feedback и в опросе после покупки.</p>
+  </div>
+  <div class="paper changes" data-a="rise" style="--d:.6s">
+   <h3>Жалоба стала задачей</h3>
+   <ul>
+    <li><span>Записались и не пришли</span><svg class="ic"><use href="#i-arrow-right"/></svg><b>Письмо за сутки «Приду / Не смогу» и лист ожидания</b></li>
+    <li><span>Записи в чатах и формах</span><svg class="ic"><use href="#i-arrow-right"/></svg><b>Кабинет организатора: список, явка, CSV</b></li>
+    <li><span>Деньги за билеты собирают вручную</span><svg class="ic"><use href="#i-arrow-right"/></svg><b>Заказ на сайте, перевод на Kaspi, статусы в кабинете</b></li>
+    <li><span>Моей специальности нет в списке</span><svg class="ic"><use href="#i-arrow-right"/></svg><b>Специальность можно вписать самому</b></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 9. ЧТО ДАЛЬШЕ ============ -->
+<section class="slide s9" data-notes="Хамид">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Что дальше</span><span class="num">09 / 10</span></div>
+ <h2 data-a="rise">Следующие <span class="mark">три&nbsp;шага</span></h2>
+ <div class="road">
+  <svg viewBox="0 0 1680 720" aria-hidden="true"><path data-a="draw" style="--len:1900;--d:.4s" d="M60 480 C 300 480, 400 290, 640 290 S 980 100, 1220 100 S 1560 30, 1672 14"/></svg>
+  <div class="stop" data-a="rise" style="--d:.3s"><i data-a="lit" style="--d:.7s">1</i><b>Онлайн-оплата</b>Подключаем платёжный сервис и начинаем брать от 3 до 5% с проданного билета</div>
+  <div class="stop" data-a="rise" style="--d:.7s"><i data-a="lit" style="--d:1.1s">2</i><b>Все клубы AlmaU</b>Сейчас пять партнёров. К остальным идём через тех, кто уже работает с нами</div>
+  <div class="stop" data-a="rise" style="--d:1.1s"><i data-a="lit" style="--d:1.5s">3</i><b>Другие вузы Алматы</b>Та же схема: сначала клубы, за ними приходят студенты</div>
+  <div class="later paper" data-a="rise" style="--d:1.6s"><b>На потом</b>Свой домен, переход с SQLite на PostgreSQL, казахский язык</div>
+ </div>
+</section>
+
+<!-- ============ 10. КОНТАКТЫ ============ -->
+<section class="slide s10 dark" data-notes="Дияр">
+ <div class="chrome"><span class="logo"><img src="img/logo.png" alt=""><span>Pop<b>le</b></span></span><span class="crit">Контакты</span><span class="num">10 / 10</span></div>
+ <div class="cols">
+  <div>
+   <h1 data-a="rise">Спасибо. <span class="mark">Вопросы?</span></h1>
+   <p class="url" data-a="rise" style="--d:.3s">almau-messenger.vercel.app</p>
+   <div class="team" data-a="rise" style="--d:.5s">
+    <div><b>Дияр</b>клиент и продукт</div>
+    <div><b>Хамид</b>техника и хостинг</div>
+    <div><b>Абулхаир</b>исследование и пилот</div>
+   </div>
+  </div>
+  <div class="qrbox" data-a="drop" style="--d:.4s"><img src="../screens/qr-site.png" alt="QR-код на сайт Pople">Откройте сайт с телефона</div>
+ </div>
+</section>
+
+</div></div>
+<div class="progress" id="progress"></div>
+<div class="hint" id="hint">← → листать · F во весь экран · E править текст · Ctrl+S сохранить</div>
+
+<script>
+/* === МАСШТАБ СЦЕНЫ === */
+const stage = document.getElementById('stage');
+function fit(){ const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ')'; }
+addEventListener('resize', fit); fit();
+
+/* === НАВИГАЦИЯ: стрелки, пробел, клик, свайп, номер в адресе (#3) === */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function show(n){
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  document.getElementById('progress').style.width = ((cur + 1) / slides.length * 100) + '%';
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+addEventListener('keydown', e => {
+  if (document.designMode === 'on' && e.key !== 'Escape') return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (e.key === 'e' || e.key === 'E' || e.key === 'у' || e.key === 'У') { document.designMode = 'on'; }
+  else if (e.key === 'Escape') { document.designMode = 'off'; }
+});
+addEventListener('click', e => { if (document.designMode === 'on') return; show(cur + (e.clientX < innerWidth * 0.3 ? -1 : 1)); });
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); tx = null; });
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+/* === СНИМОК АДМИНКИ: если команда не положила снимок с прода, показываем стенд с пометкой === */
+const adm = document.getElementById('adm');
+function admFallback(){ if (adm.dataset.fb) return; adm.dataset.fb = '1'; adm.src = '../screens/07-admin-metrics-local.png'; document.getElementById('adm-note').hidden = false; }
+adm.addEventListener('error', admFallback); if (adm.complete && !adm.naturalWidth) admFallback();
+
+/* === СКОЛЬКО МЕСТ ЕЩЁ НЕ ЗАПОЛНЕНО === */
+const hint = document.getElementById('hint'), hintText = hint.textContent;
+function todoCount(){ const n = document.querySelectorAll('.todo').length; hint.textContent = (n ? 'Не заполнено мест: ' + n + ' · ' : '') + hintText; }
+todoCount();
+let hintT; function hintOn(){ document.body.classList.add('hint-on'); clearTimeout(hintT); hintT = setTimeout(() => document.body.classList.remove('hint-on'), 6000); }
+addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р') hintOn(); }); hintOn();
+
+/* === ПРАВКА ТЕКСТА: E включает, Esc выключает, Ctrl+S скачивает файл с правками === */
+addEventListener('keydown', e => {
+  if (!((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы'))) return;
+  e.preventDefault();
+  const was = document.designMode; document.designMode = 'off';
+  hint.textContent = hintText; stage.style.transform = '';
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  fit(); todoCount(); document.designMode = was;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = 'index.html'; a.click();
+});
+</script>
+</body>
+</html>
