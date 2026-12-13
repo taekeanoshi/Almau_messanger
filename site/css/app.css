@@ -581,7 +581,7 @@ body:not(.authed) #nav-menu-btn{display:none}
 .ticks b{display:block}
 .ticks span{color:var(--mute);font-size:15px}
 .split-main:not(.paper){background:var(--panel)}
-#p-contacts .split-side,#p-pricing .split .split-side{margin-top:0}
+#p-contacts .split-side,#p-feedback .split-side,#p-pricing .split .split-side{margin-top:0}
 @media(max-width:900px){.hero2,.split{grid-template-columns:1fr}.hero2-side{transform:none}.split-side{margin-top:0}}
 
 /* логотипы клубов */
@@ -673,6 +673,40 @@ body:not(.authed) #nav-menu-btn{display:none}
 .contact-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
 .contact-list a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .contact-list a:hover{text-decoration:underline}
+/* админка, вкладка «Метрики»: период, воронка, график */
+.metrics-bar{margin-bottom:12px}
+.metrics-period{margin:0 0 16px}
+#admin-metrics .card{margin-bottom:16px}
+#admin-metrics .card h3{margin-bottom:16px}
+.funnel-row{display:grid;grid-template-columns:104px minmax(0,1fr) 56px 150px;gap:12px;align-items:center;margin-bottom:8px}
+.funnel-bar{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.funnel-bar i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.funnel-row b{font:700 18px Literata,Georgia,serif;text-align:right}
+.funnel-row small{color:var(--mute);font-size:13px}
+.funnel p{margin:16px 0 0}
+.metrics-chart{margin-bottom:8px}.metrics-chart svg{display:block}
+.fb-text{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:560px){.funnel-row{grid-template-columns:88px minmax(0,1fr) 40px;row-gap:2px}.funnel-row small{grid-column:1/-1}}
+/* /feedback: оценка кнопками-цифрами, заметки на тёмной панели */
+#p-feedback h1{font-size:clamp(28px,4vw,44px);margin:0 0 12px}
+#p-feedback .split-main>.muted{margin:0 0 24px}
+.rate{border:none;padding:0;margin:0;min-width:0}
+.rate legend{font-size:13px;color:var(--mute);padding:0;margin-bottom:8px}
+.rate-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:360px}
+.form .rate-row label{display:block;position:relative;cursor:pointer}
+.form .rate-row input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.rate-row span{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--field);font:700 18px Manrope,system-ui,sans-serif;color:var(--text)}
+.rate-row label:hover span{border-color:var(--text)}
+.rate-row input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.rate-row input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.rate-hint{display:flex;justify-content:space-between;max-width:360px;margin:6px 0 0;font-size:13px;color:var(--mute)}
+.rate .field-error{margin-top:6px}
+.fb-done:focus{outline:none}
+.fb-done h2{font-size:clamp(24px,3vw,32px);margin:0 0 12px}
+.fb-done .muted{margin:0 0 24px}
+.fb-notes{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:16px}
+.fb-notes li{display:flex;gap:12px;align-items:flex-start;color:#e9e3d6;font-size:15px}
+.fb-notes .ic{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mark)}
 .notfound{text-align:center;padding:96px 0}
 .big404{font:700 clamp(96px,18vw,200px)/1 Literata,Georgia,serif;margin:0;color:var(--acc)}
 .notfound h1{font-size:clamp(26px,4vw,40px);margin:16px 0 8px}
@@ -701,7 +735,7 @@ footer{margin-top:64px;background:var(--text);color:#c9c2b3;border-top:none;padd
 /* без прыжков вёрстки при загрузке: главная видна до запуска JS, подвал — после первой отрисовки страницы */
 main{min-height:calc(100vh - 64px)}
 main:not(:has(.page.on)) .page{display:none}
-html[data-page="about"] main:not(:has(.page.on)) #p-about,html[data-page="academics"] main:not(:has(.page.on)) #p-academics,html[data-page="admin"] main:not(:has(.page.on)) #p-admin,html[data-page="cabinet"] main:not(:has(.page.on)) #p-cabinet,html[data-page="chat"] main:not(:has(.page.on)) #p-chat,html[data-page="checkout"] main:not(:has(.page.on)) #p-checkout,html[data-page="clubs"] main:not(:has(.page.on)) #p-clubs,html[data-page="contacts"] main:not(:has(.page.on)) #p-contacts,html[data-page="event"] main:not(:has(.page.on)) #p-event,html[data-page="events"] main:not(:has(.page.on)) #p-events,html[data-page="faq"] main:not(:has(.page.on)) #p-faq,html[data-page="home"] main:not(:has(.page.on)) #p-home,html[data-page="hunters"] main:not(:has(.page.on)) #p-hunters,html[data-page="login"] main:not(:has(.page.on)) #p-login,html[data-page="mafia"] main:not(:has(.page.on)) #p-mafia,html[data-page="mof"] main:not(:has(.page.on)) #p-mof,html[data-page="notfound"] main:not(:has(.page.on)) #p-notfound,html[data-page="offer"] main:not(:has(.page.on)) #p-offer,html[data-page="order"] main:not(:has(.page.on)) #p-order,html[data-page="partners"] main:not(:has(.page.on)) #p-partners,html[data-page="people"] main:not(:has(.page.on)) #p-people,html[data-page="pricing"] main:not(:has(.page.on)) #p-pricing,html[data-page="privacy"] main:not(:has(.page.on)) #p-privacy,html[data-page="profile"] main:not(:has(.page.on)) #p-profile,html[data-page="refund"] main:not(:has(.page.on)) #p-refund,html[data-page="remus"] main:not(:has(.page.on)) #p-remus,html[data-page="rsvp"] main:not(:has(.page.on)) #p-rsvp,html[data-page="summit"] main:not(:has(.page.on)) #p-summit,html[data-page="tickets"] main:not(:has(.page.on)) #p-tickets{display:block}
+html[data-page="about"] main:not(:has(.page.on)) #p-about,html[data-page="academics"] main:not(:has(.page.on)) #p-academics,html[data-page="admin"] main:not(:has(.page.on)) #p-admin,html[data-page="cabinet"] main:not(:has(.page.on)) #p-cabinet,html[data-page="chat"] main:not(:has(.page.on)) #p-chat,html[data-page="checkout"] main:not(:has(.page.on)) #p-checkout,html[data-page="clubs"] main:not(:has(.page.on)) #p-clubs,html[data-page="contacts"] main:not(:has(.page.on)) #p-contacts,html[data-page="event"] main:not(:has(.page.on)) #p-event,html[data-page="events"] main:not(:has(.page.on)) #p-events,html[data-page="faq"] main:not(:has(.page.on)) #p-faq,html[data-page="feedback"] main:not(:has(.page.on)) #p-feedback,html[data-page="home"] main:not(:has(.page.on)) #p-home,html[data-page="hunters"] main:not(:has(.page.on)) #p-hunters,html[data-page="login"] main:not(:has(.page.on)) #p-login,html[data-page="mafia"] main:not(:has(.page.on)) #p-mafia,html[data-page="mof"] main:not(:has(.page.on)) #p-mof,html[data-page="notfound"] main:not(:has(.page.on)) #p-notfound,html[data-page="offer"] main:not(:has(.page.on)) #p-offer,html[data-page="order"] main:not(:has(.page.on)) #p-order,html[data-page="partners"] main:not(:has(.page.on)) #p-partners,html[data-page="people"] main:not(:has(.page.on)) #p-people,html[data-page="pricing"] main:not(:has(.page.on)) #p-pricing,html[data-page="privacy"] main:not(:has(.page.on)) #p-privacy,html[data-page="profile"] main:not(:has(.page.on)) #p-profile,html[data-page="refund"] main:not(:has(.page.on)) #p-refund,html[data-page="remus"] main:not(:has(.page.on)) #p-remus,html[data-page="rsvp"] main:not(:has(.page.on)) #p-rsvp,html[data-page="summit"] main:not(:has(.page.on)) #p-summit,html[data-page="tickets"] main:not(:has(.page.on)) #p-tickets{display:block}
 body:not(.routed) footer{visibility:hidden}
 .split-side h2.h3{font-size:24px;line-height:1.2}
 h2.hero-note{font:700 14px Manrope,system-ui,sans-serif;letter-spacing:0}

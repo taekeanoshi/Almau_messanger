@@ -387,6 +387,39 @@ async function submitContact(e) {
   finally { btn.disabled = false; }
 }
 
+// ---------- /feedback: отзыв студента о платформе ----------
+// Форму очищаем только после ответа сервера: при ошибке набранный текст остаётся в полях.
+async function submitFeedback(e) {
+  e.preventDefault();
+  const form = e.target, status = $("feedback-status"), btn = form.querySelector("button[type=submit]");
+  const data = Object.fromEntries(new FormData(form).entries());
+  if (!data.rating) {
+    showFieldErrors(form, {rating: "поставьте оценку от 1 до 5"});
+    status.textContent = "Осталось поставить оценку.";
+    return;
+  }
+  showFieldErrors(form, {});
+  btn.disabled = true; status.textContent = "Отправляем…";
+  try {
+    const res = await request("/api/shop/feedback", {method: "POST", raw: true, auth: false,
+      body: {kind: "student", liked: data.liked || "", blockers: data.blockers || "", rating: Number(data.rating),
+             name: data.name || "", website: data.website || ""}});
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 400 && json.errors) { showFieldErrors(form, json.errors); status.textContent = "Проверьте поля, отмеченные выше."; return; }
+    if (!res.ok) throw new ApiError(res.status, "");
+    form.reset(); status.textContent = "";
+    showFeedbackDone(true);
+    goal("feedback_submit");
+  } catch (err) { status.textContent = explain(err, "Не получилось отправить. Попробуйте ещё раз."); }
+  finally { btn.disabled = false; }
+}
+function showFeedbackDone(done) {
+  $("feedback-form").hidden = $("feedback-intro").hidden = done;
+  $("feedback-done").hidden = !done;
+  if (done) { window.scrollTo(0, 0); $("feedback-done").focus({preventScroll: true}); }
+  else $("feedback-form").elements.liked.focus();
+}
+
 function initShop() {
   definePage("tickets", {enter: renderTickets});
   definePage("pricing", {enter: syncPaymentTexts});   // карточки тарифов статичны в index.html (цены — bot/shop.py PLANS)
@@ -394,6 +427,7 @@ function initShop() {
   definePage("order", {enter: enterOrder});
   definePage("about");
   definePage("contacts", {enter: renderContacts});
+  definePage("feedback");
   definePage("faq", {enter: syncPaymentTexts});
   definePage("offer");
   definePage("refund");
@@ -401,6 +435,12 @@ function initShop() {
   $("checkout-form").addEventListener("submit", submitCheckout);
   $("checkout-form").addEventListener("input", e => { if (e.target.name === "qty" && checkoutProduct) renderCheckoutSummary(); });
   $("contact-form").addEventListener("submit", submitContact);
+  $("feedback-form").addEventListener("submit", submitFeedback);
+  $("feedback-form").addEventListener("change", e => {   // оценку поставили — ошибку про неё убираем сразу
+    if (e.target.name !== "rating") return;
+    e.currentTarget.querySelector('[data-err="rating"]').textContent = "";
+    $("feedback-status").textContent = "";
+  });
   window.addEventListener("resize", releasePaymentHolds);
   document.addEventListener("click", e => {
     const tf = e.target.closest("[data-tf]");
@@ -409,6 +449,7 @@ function initShop() {
     if (act) orderAction(act.dataset.orderAct);
     const copy = e.target.closest("[data-order-copy]");
     if (copy) copyOrderLink(copy);
+    if (e.target.closest("[data-feedback-again]")) showFeedbackDone(false);
   });
   document.addEventListener("submit", e => { if (e.target.id === "survey-form") { e.preventDefault(); submitSurvey(e.target); } });
 }

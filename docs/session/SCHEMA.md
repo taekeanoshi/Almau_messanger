@@ -10,7 +10,7 @@ SQLite (`DB_PATH`, на Railway — постоянный диск `/data`). Та
 | `products` | `id`, `slug` (уникальный), `kind` (`ticket` / `plan`), `title`, `price_kzt`, `hike_id`, `club_id`, `active` | Товары: билет на платное событие клуба (по одному на событие) и тарифы «Клуб» 5 000 ₸ и «Партнёр» 10 000 ₸ |
 | `orders` | `id`, `number` (P-ГГММ-NNNN), `token_hash`, `user_id`, `name`, `phone`, `email`, `payment_method` (`kaspi` / `onsite`), `status` (`new` → `paid` → `done`, или `cancelled`), `total_kzt`, `created_at`, `client_paid_at`, `paid_at`, `done_at`, `cancelled_at` | Заказ. Ссылка на заказ без входа — номер + секретный токен (в базе только SHA-256) |
 | `order_items` | `order_id` → `orders.id`, `product_id` → `products.id`, `title`, `price_kzt`, `qty` | Состав заказа; цена фиксируется на момент покупки |
-| `feedback` | `kind` (`order` — опрос после покупки, `contact` — сообщение с сайта), `order_id`, `rating` 1–5, `message`, `name`, `contact` | Обратная связь и оценки |
+| `feedback` | `kind` (`order` — опрос после покупки, `contact` — сообщение с сайта, `student` — отзыв о платформе со страницы `/feedback`), `order_id`, `rating` 1–5, `message`, `name`, `contact` | Обратная связь и оценки |
 | `page_views` | `day`, `visitor` (обезличенный хеш, не IP) | Уникальные посетители по дням для метрик |
 
 ## Пользователи и учёба (`bot/db.py`)

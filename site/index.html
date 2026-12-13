@@ -878,6 +878,52 @@
  </section>
 </div>
 
+<div class="page" id="p-feedback">
+ <section class="split">
+  <div class="split-main">
+   <p class="kicker">Отзыв о платформе</p>
+   <h1>Расскажите, как вам Pople</h1>
+   <p class="muted" id="feedback-intro">Три вопроса, около минуты. Обязательна только оценка, остальное по желанию.</p>
+   <form class="form" id="feedback-form" novalidate>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div><label>Что понравилось?<textarea name="liked" maxlength="500" placeholder="Например: афиша, запись на событие, расписание"></textarea></label><small class="field-error" data-err="liked"></small></div>
+    <div><label>Что мешает?<textarea name="blockers" maxlength="500" placeholder="Что было неудобно, непонятно или не сработало"></textarea></label><small class="field-error" data-err="blockers"></small></div>
+    <fieldset class="rate">
+     <legend>Оценка от 1 до 5</legend>
+     <div class="rate-row">
+      <label><input type="radio" name="rating" value="1"><span>1</span></label>
+      <label><input type="radio" name="rating" value="2"><span>2</span></label>
+      <label><input type="radio" name="rating" value="3"><span>3</span></label>
+      <label><input type="radio" name="rating" value="4"><span>4</span></label>
+      <label><input type="radio" name="rating" value="5"><span>5</span></label>
+     </div>
+     <p class="rate-hint"><span>1 — плохо</span><span>5 — отлично</span></p>
+     <small class="field-error" data-err="rating"></small>
+    </fieldset>
+    <div><label>Имя, если хотите подписаться<input name="name" maxlength="80" autocomplete="given-name" placeholder="Необязательно"></label></div>
+    <div class="actions"><button class="btn" type="submit">Отправить отзыв</button></div>
+    <p class="lead-status" id="feedback-status" aria-live="polite"></p>
+   </form>
+   <div class="fb-done" id="feedback-done" tabindex="-1" hidden>
+    <h2>Спасибо, отзыв у нас</h2>
+    <p class="muted">Он уже у команды Pople. Пока вы здесь, посмотрите, что клубы проводят в ближайшие дни.</p>
+    <div class="actions">
+     <a class="btn" href="/events">Открыть афишу <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+     <button class="btn ghost" type="button" data-feedback-again>Написать ещё один отзыв</button>
+    </div>
+   </div>
+  </div>
+  <aside class="split-side">
+   <h2 class="h3">Что будет с отзывом</h2>
+   <ul class="fb-notes">
+    <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>Отзыв сразу попадает команде Pople. На сайте он не публикуется.</span></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>Имя можно не указывать. Телефон и почту не спрашиваем, к аккаунту отзыв не привязываем.</span></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Нужен ответ или что-то не так с заказом? Напишите через <a href="/contacts">контакты</a>, там мы отвечаем.</span></li>
+   </ul>
+  </aside>
+ </section>
+</div>
+
 <div class="page" id="p-faq">
  <section class="prose wide">
   <h1>Вопросы и ответы</h1>
@@ -1007,7 +1053,7 @@
   <div class="foot-brand"><a href="/" class="logo"><img src="/img/logo.png" alt="" width="36" height="36" loading="lazy"><span>Pop<b>le</b></span></a>
    <p>Студенческий проект для AlmaU. Не является официальным ресурсом Almaty Management University.</p></div>
   <nav aria-label="Покупателям"><b>Покупателям</b><a href="/tickets">Билеты</a><a href="/pricing">Тарифы для клубов</a><a href="/refund">Оплата и возврат</a><a href="/offer">Публичная оферта</a></nav>
-  <nav aria-label="О проекте"><b>О проекте</b><a href="/about">О нас</a><a href="/contacts">Контакты</a><a href="/faq">Вопросы и ответы</a><a href="/privacy">Политика конфиденциальности</a></nav>
+  <nav aria-label="О проекте"><b>О проекте</b><a href="/about">О нас</a><a href="/contacts">Контакты</a><a href="/feedback">Оставить отзыв</a><a href="/faq">Вопросы и ответы</a><a href="/privacy">Политика конфиденциальности</a></nav>
  </div>
 </footer>
 

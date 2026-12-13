@@ -153,38 +153,76 @@ async function renderAdminOrders() {
     </div>`).join("") : `<div class="empty">Заказов${adminOrderFilter ? " с таким статусом" : ""} пока нет.</div>`;
   } catch (err) { $("admin-orders").innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить заказы."))}</div>`; }
 }
-async function renderAdminMetrics() {
-  const body = $("admin-body");
-  body.innerHTML = `<div class="empty">Загрузка…</div>`;
-  try {
-    const m = await api("/api/admin/metrics?days=30");
-    const tiles = [[m.visitors, "посетителей за 30 дней"], [m.orders, "заказов"], [m.conversion_pct + "%", "конверсия в заказ"],
-      [m.paid_orders, "оплачено"], [money(m.revenue_kzt), "выручка"], [money(m.avg_check_kzt), "средний чек"],
-      [m.rating_avg == null ? "—" : m.rating_avg + " из 5", `оценка (${m.rating_count})`]];
-    const max = Math.max(1, ...m.by_day.map(d => d.visitors));
-    const bars = m.by_day.map((d, i) => {
-      const h = Math.round(d.visitors / max * 120), x = i * 22 + 4;
-      return `<g><title>${d.day}: посетителей ${d.visitors}, заказов ${d.orders}</title>
-        <rect x="${x}" y="${136 - h}" width="16" height="${h}" rx="3" fill="var(--acc)" opacity=".8"/>
-        ${d.orders ? `<circle cx="${x + 8}" cy="${136 - h - 8}" r="4" fill="var(--acc2)"/>` : ""}</g>`;
-    }).join("");
-    body.innerHTML = `<div class="tiles">${tiles.map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("")}</div>
-      <div class="card"><h3>Посетители по дням <span class="muted small">точка — был заказ</span></h3>
-        <div style="overflow-x:auto"><svg viewBox="0 0 ${m.by_day.length * 22 + 8} 150" width="${m.by_day.length * 22 + 8}" height="150" role="img" aria-label="Посетители по дням за 30 дней">${bars}
-          <line x1="0" y1="136.5" x2="${m.by_day.length * 22 + 8}" y2="136.5" stroke="var(--line)"/></svg></div>
-        <p class="muted small">Статусы: ${ORDER_STATUSES.map(([k, l]) => `${l.toLowerCase()} — ${m.status_counts[k]}`).join(", ")}. Посетитель — уникальный браузер за день, без IP и cookie.</p></div>`;
-  } catch (err) { body.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить метрики."))}</div>`; }
+// Метрики к защите: период переключается, те же цифры выгружаются в CSV (GET /api/admin/metrics?format=csv).
+const METRIC_PERIODS = [7, 30, 90];
+let adminMetricsDays = 30, adminMetricsRun = 0;
+const pctText = v => String(v).replace(".", ",") + "%";
+// График тянется по ширине карточки (координаты в процентах), поэтому 90 дней помещаются и на телефоне.
+function metricsChart(m) {
+  const n = m.by_day.length, step = 100 / n, bar = step * (n <= 30 ? .7 : .6);
+  const max = Math.max(1, ...m.by_day.map(d => d.visitors));
+  const bars = m.by_day.map((d, i) => {
+    const h = Math.round(d.visitors / max * 120), x = i * step + (step - bar) / 2;
+    return `<g><title>${fmtDate(d.day)}: посетителей ${d.visitors}, заказов ${d.orders}</title>
+      <rect x="${x.toFixed(3)}%" y="${136 - h}" width="${bar.toFixed(3)}%" height="${h}" rx="2" fill="var(--acc)" opacity=".8"/>
+      ${d.orders ? `<circle cx="${(x + bar / 2).toFixed(3)}%" cy="${136 - h - 7}" r="${n <= 30 ? 4 : 2.5}" fill="var(--acc2)"/>` : ""}</g>`;
+  }).join("");
+  return `<svg width="100%" height="160" style="max-width:${n * 48}px" role="img" aria-label="Посетители по дням: ${periodText(m)}">${bars}
+    <line x1="0" y1="136.5" x2="100%" y2="136.5" stroke="var(--line)"/>
+    <text x="0" y="154" font-size="12" fill="var(--mute)">${fmtDate(m.since)}</text>
+    <text x="100%" y="154" font-size="12" fill="var(--mute)" text-anchor="end">${fmtDate(m.until)}</text></svg>`;
 }
+const periodText = m => `${fmtDate(m.since)} — ${fmtDate(m.until)}`;
+function metricsView(m) {
+  const tiles = [[m.visitors, "посетителей"], [m.signups, "регистраций"], [m.orders, "заказов"], [m.paid_orders, "оплачено заказов"],
+    [money(m.revenue_kzt), "выручка"], [money(m.avg_check_kzt), "средний чек"],
+    [m.rating_avg == null ? "—" : String(m.rating_avg).replace(".", ",") + " из 5", "средняя оценка"], [m.rating_count, "отзывов с оценкой"]];
+  const top = Math.max(1, m.visitors, m.orders, m.paid_orders);
+  const steps = [["Посетители", m.visitors, ""], ["Заказы", m.orders, `${pctText(m.conversion_pct)} посетителей`],
+    ["Оплачено", m.paid_orders, `${pctText(m.paid_conversion_pct)} заказов`]];
+  return `<p class="muted small metrics-period">Период: ${periodText(m)}, ${m.days} дн. Регистрации — без демо-аккаунтов.</p>
+    <div class="tiles">${tiles.map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="card funnel"><h3>Конверсия: посещение → заказ → оплата</h3>
+      ${steps.map(([label, value, share]) => `<div class="funnel-row"><span>${label}</span>
+        <div class="funnel-bar"><i style="width:${Math.round(value / top * 100)}%"></i></div>
+        <b>${value}</b><small>${share}</small></div>`).join("")}
+      <p class="muted small">От посещения до оплаты доходит ${pctText(m.visit_paid_pct)} посетителей.${m.visitors ? "" : " Посещений за период нет, поэтому проценты равны нулю."}</p></div>
+    <div class="card"><h3>Посетители по дням <span class="muted small">точка — был заказ</span></h3>
+      <div class="metrics-chart">${metricsChart(m)}</div>
+      <p class="muted small">Заказы за всё время по статусам: ${ORDER_STATUSES.map(([k, l]) => `${l.toLowerCase()} — ${m.status_counts[k]}`).join(", ")}. Посетитель — уникальный браузер за день, без IP и cookie.</p></div>`;
+}
+async function loadAdminMetrics() {
+  const box = $("admin-metrics"), run = ++adminMetricsRun;
+  if (!box) return;
+  document.querySelectorAll("[data-metrics-days]").forEach(b => b.classList.toggle("on", Number(b.dataset.metricsDays) === adminMetricsDays));
+  try {
+    const m = await api(`/api/admin/metrics?days=${adminMetricsDays}`);
+    if (run !== adminMetricsRun || !$("admin-metrics")) return;   // пока грузилось, выбрали другой период или ушли с вкладки
+    box.innerHTML = metricsView(m);
+  } catch (err) {
+    if (run === adminMetricsRun) box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить метрики."))}</div>`;
+  }
+}
+function renderAdminMetrics() {
+  $("admin-body").innerHTML = `<div class="row between metrics-bar">
+      <div class="filters" role="group" aria-label="Период">${METRIC_PERIODS.map(d =>
+        `<button type="button" data-metrics-days="${d}" class="${d === adminMetricsDays ? "on" : ""}">${d} дней</button>`).join("")}</div>
+      <button type="button" class="btn ghost sm" data-metrics-csv>Скачать CSV</button>
+    </div>
+    <div id="admin-metrics"><div class="empty">Загрузка…</div></div>`;
+  loadAdminMetrics();
+}
+const FEEDBACK_KINDS = {order: "Оценка заказа", contact: "Сообщение с сайта", student: "Отзыв студента о Pople"};
 async function renderAdminFeedback() {
   const body = $("admin-body");
   try {
     const {feedback} = await api("/api/admin/feedback");
-    body.innerHTML = feedback.length ? feedback.map(f => `<div class="card" style="margin-bottom:10px">
-      <div class="row between"><b>${f.kind === "order" ? "Оценка заказа " + esc(f.number || "") : "Сообщение с сайта"}</b>
+    body.innerHTML = feedback.length ? feedback.map(f => `<div class="card fb-card" data-feedback-kind="${esc(f.kind)}" style="margin-bottom:10px">
+      <div class="row between"><b>${esc(FEEDBACK_KINDS[f.kind] || "Отзыв")}${f.kind === "order" ? " " + esc(f.number || "") : ""}</b>
         <span class="muted small">${esc(fmtDate(f.created_at))}</span></div>
-      ${f.rating ? `<p class="stars-static" style="font-size:20px">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</p>` : ""}
-      <p style="margin:6px 0">${esc(f.message || "без комментария")}</p>
-      <p class="muted small" style="margin:0">${esc(f.name)}${f.contact ? " · " + esc(f.contact) : ""}</p></div>`).join("")
+      ${f.rating ? `<p class="stars-static" style="font-size:20px" aria-label="Оценка ${f.rating} из 5">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</p>` : ""}
+      <p class="fb-text">${esc(f.message || "без комментария")}</p>
+      <p class="muted small" style="margin:0">${esc(f.name || "Без подписи")}${f.contact ? " · " + esc(f.contact) : ""}</p></div>`).join("")
       : `<div class="empty">Отзывов и сообщений пока нет.</div>`;
   } catch (err) { body.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить отзывы."))}</div>`; }
 }
@@ -240,6 +278,12 @@ function initAdmin() {
     if (tabBtn) { showAdminTab(tabBtn.dataset.adminTab); return; }
     const of = e.target.closest("[data-order-filter]");
     if (of) { adminOrderFilter = of.dataset.orderFilter; renderAdminOrders(); return; }
+    const period = e.target.closest("[data-metrics-days]");
+    if (period) { adminMetricsDays = Number(period.dataset.metricsDays); loadAdminMetrics(); return; }
+    if (e.target.closest("[data-metrics-csv]")) {
+      downloadFile(`/api/admin/metrics?days=${adminMetricsDays}&format=csv`, `pople-metrics-${adminMetricsDays}d-${new Date().toISOString().slice(0, 10)}.csv`);
+      return;
+    }
 
     const banBtn = e.target.closest("[data-admin-ban]");
     if (banBtn) {

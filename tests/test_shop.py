@@ -264,3 +264,158 @@ def test_organizer_orders_csv_opens_in_excel_and_escapes_formulas():
             assert by_number[evil][3].startswith("'=HYPERLINK") and good[4] == "'+7 701 555 12 34"
             assert not any(cell[:1] in ("=", "+", "-", "@") for r in rows for cell in r)
     run(go())
+
+
+# ---------- метрики к защите и отзывы студентов ----------
+
+async def _as_admin(client, db):
+    headers = await _login(client, "student.demo@example.com", "PopleStudent2026")
+    db.conn.execute("UPDATE web_users SET role = 'admin' WHERE email = 'student.demo@example.com'")
+    return headers
+
+
+def _real_user(db, email, phone, days_ago=0):
+    user_id = db.create_web_user("Алия", "Сейткали", phone, email, "h", "s", "f", "2", "ИТ", "")
+    if days_ago:
+        db.conn.execute("UPDATE web_users SET created_at = datetime('now', ?) WHERE id = ?", (f"-{days_ago} days", user_id))
+    return user_id
+
+
+def test_metrics_empty_period_has_no_division_by_zero():
+    async def go():
+        client, db = make()
+        async with client:
+            admin = await _as_admin(client, db)
+            for days in (7, 30, 90):
+                m = await (await client.get(f"/api/admin/metrics?days={days}", headers=admin)).json()
+                assert m["days"] == days and len(m["by_day"]) == days and m["since"] <= m["until"]
+                assert m["visitors"] == m["orders"] == m["paid_orders"] == m["revenue_kzt"] == m["avg_check_kzt"] == 0
+                assert m["conversion_pct"] == m["paid_conversion_pct"] == m["visit_paid_pct"] == 0.0
+                assert m["rating_avg"] is None and m["rating_count"] == 0
+                assert m["signups"] == 0                      # в базе только демо-аккаунты — их не считаем
+    run(go())
+
+
+def test_metrics_period_signups_and_conversion():
+    async def go():
+        client, db = make()
+        async with client:
+            admin = await _as_admin(client, db)
+            shop = client.app["shop"]
+            _real_user(db, "today@uni.kz", "+77011110001")
+            _real_user(db, "old@uni.kz", "+77011110002", days_ago=40)
+            fresh_demo = _real_user(db, "fresh.demo@uni.kz", "+77011110003")
+            db.conn.execute("UPDATE web_users SET is_demo = 1 WHERE id = ?", (fresh_demo,))   # демо в регистрации не идёт
+            # четыре посетителя сегодня, один 20 дней назад
+            for visitor in "abcd":
+                shop.track(visitor)
+            db.conn.execute("INSERT INTO page_views (day, visitor) VALUES (date('now', '-20 days'), 'old')")
+            # два заказа, один оплачен
+            cat = await (await client.get("/api/shop/catalog")).json()
+            ticket = cat["tickets"][0]
+            first, second = await _buy(client, ticket["id"]), await _buy(client, ticket["id"])
+            await client.post("/api/admin/orders/status", headers=admin, json={"number": first, "status": "paid"})
+            # оценка сегодня и старая оценка, которая в неделю не попадает
+            shop.add_feedback(kind="student", rating=4)
+            db.conn.execute("INSERT INTO feedback (kind, rating, created_at) VALUES ('student', 1, '2020-01-01T10:00:00+05:00')")
+
+            week = await (await client.get("/api/admin/metrics?days=7", headers=admin)).json()
+            assert week["visitors"] == 4 and week["signups"] == 1
+            assert week["orders"] == 2 and week["paid_orders"] == 1 and week["revenue_kzt"] == ticket["price_kzt"] * 2
+            assert week["conversion_pct"] == 50.0 and week["paid_conversion_pct"] == 50.0 and week["visit_paid_pct"] == 25.0
+            assert week["rating_avg"] == 4 and week["rating_count"] == 1
+            assert second and week["status_counts"]["new"] == 1
+
+            quarter = await (await client.get("/api/admin/metrics?days=90", headers=admin)).json()
+            assert quarter["visitors"] == 5 and quarter["signups"] == 2
+            assert quarter["conversion_pct"] == 40.0 and quarter["visit_paid_pct"] == 20.0
+            # период зажат в 1..90 дней, мусор в параметре не роняет сервер
+            assert (await (await client.get("/api/admin/metrics?days=9999", headers=admin)).json())["days"] == 90
+            assert (await (await client.get("/api/admin/metrics?days=abc", headers=admin)).json())["days"] == 30
+    run(go())
+
+
+def test_metrics_csv_download_is_admin_only():
+    async def go():
+        client, db = make()
+        async with client:
+            assert (await client.get("/api/admin/metrics?days=7&format=csv")).status == 401
+            student = await _login(client, "student.demo@example.com", "PopleStudent2026")
+            assert (await client.get("/api/admin/metrics?days=7&format=csv", headers=student)).status == 403
+            organizer = await _login(client, "summit.demo@example.com", "PopleClub2026")
+            assert (await client.get("/api/admin/metrics?days=7&format=csv", headers=organizer)).status == 403
+
+            db.conn.execute("UPDATE web_users SET role = 'admin' WHERE email = 'student.demo@example.com'")
+            client.app["shop"].track("v1")
+            client.app["shop"].track("v2")
+            client.app["shop"].track("v3")
+            ticket = (await (await client.get("/api/shop/catalog")).json())["tickets"][0]
+            await _buy(client, ticket["id"])
+            resp = await client.get("/api/admin/metrics?days=7&format=csv", headers=student)
+            assert resp.status == 200 and resp.content_type == "text/csv"
+            assert "pople-metrics-7d-" in resp.headers["Content-Disposition"]
+            raw = await resp.read()
+            assert raw.startswith(b"\xef\xbb\xbf")                     # BOM: Excel открывает кириллицу без кракозябр
+            rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig")), delimiter=";"))
+            assert rows[0] == ["Метрика", "Значение", "Период"]
+            values = {r[0]: r[1] for r in rows[1:]}
+            assert values["Уникальные посетители"] == "3" and values["Заказы"] == "1" and values["Оплаченные заказы"] == "0"
+            assert values["Регистрации (без демо-аккаунтов)"] == "0" and values["Выручка, ₸"] == "0"
+            assert values["Конверсия посещение → заказ, %"] == "33,3" and values["Конверсия заказ → оплата, %"] == "0,0"
+            assert values["Средняя оценка (из 5)"] == "" and values["Отзывов с оценкой"] == "0"
+            m = await (await client.get("/api/admin/metrics?days=7", headers=student)).json()
+            assert {r[2] for r in rows[1:]} == {f"{m['since']} — {m['until']} (7 дн.)"}
+    run(go())
+
+
+def test_student_feedback_from_feedback_page():
+    async def go():
+        client, db = make()
+        async with client:
+            post = lambda **body: client.post("/api/shop/feedback", json={"kind": "student", **body})
+            # оценка обязательна и только от 1 до 5
+            for bad in ({}, {"rating": 0}, {"rating": 6}, {"rating": "пять"}):
+                resp = await post(liked="Удобная афиша", **bad)
+                assert resp.status == 400 and "rating" in (await resp.json())["errors"]
+            # слишком длинный ответ не обрезаем молча, а просим сократить
+            resp = await post(rating=5, liked="а" * 501, blockers="б" * 501)
+            assert resp.status == 400 and set((await resp.json())["errors"]) == {"liked", "blockers"}
+            # honeypot
+            assert (await post(rating=5, liked="Спам", website="http://spam")).status == 400
+            assert db.conn.execute("SELECT COUNT(*) FROM feedback").fetchone()[0] == 0
+
+            # отзыв с именем; вход в аккаунт к отзыву не привязывается
+            student = await _login(client, "student.demo@example.com", "PopleStudent2026")
+            resp = await client.post("/api/shop/feedback", headers=student, json={
+                "kind": "student", "rating": 4, "liked": "  Афиша и запись\nв один клик ", "blockers": "Нет тёмной темы", "name": "Данияр"})
+            assert resp.status == 201 and (await resp.json()) == {"ok": True}
+            # отзыв без имени и без текста — достаточно оценки
+            assert (await post(rating=2)).status == 201
+            rows = db.conn.execute("SELECT * FROM feedback ORDER BY id").fetchall()
+            assert [r["kind"] for r in rows] == ["student", "student"]
+            assert rows[0]["rating"] == 4 and rows[0]["name"] == "Данияр" and rows[0]["user_id"] is None
+            assert rows[0]["message"] == "Понравилось: Афиша и запись в один клик\nМешает: Нет тёмной темы"
+            assert rows[1]["rating"] == 2 and rows[1]["name"] == "" and rows[1]["message"] == ""
+
+            # админ видит отзывы на вкладке и в средней оценке, остальным вкладка закрыта
+            assert (await client.get("/api/admin/feedback")).status == 401
+            assert (await client.get("/api/admin/feedback", headers=student)).status == 403
+            db.conn.execute("UPDATE web_users SET role = 'admin' WHERE email = 'student.demo@example.com'")
+            listed = (await (await client.get("/api/admin/feedback", headers=student)).json())["feedback"]
+            assert [(f["kind"], f["rating"]) for f in listed] == [("student", 2), ("student", 4)]
+            m = await (await client.get("/api/admin/metrics?days=7", headers=student)).json()
+            assert m["rating_avg"] == 3 and m["rating_count"] == 2
+    run(go())
+
+
+def test_student_feedback_shares_rate_limit_with_other_feedback():
+    async def go():
+        client, _ = make()
+        async with client:
+            statuses = [(await client.post("/api/shop/feedback", json={"kind": "student", "rating": 5})).status for _ in range(21)]
+            assert statuses == [201] * 20 + [429]
+            # лимит общий с формой контактов: с этого адреса больше не принимаем ничего
+            resp = await client.post("/api/shop/feedback", json={"name": "Дана", "contact": "@dana", "message": "Привет, команда",
+                                                                 "consent": True})
+            assert resp.status == 429
+    run(go())

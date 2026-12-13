@@ -26,14 +26,14 @@ import os
 import re
 import secrets
 import sqlite3
-from datetime import timedelta
+from datetime import datetime, time, timedelta, timezone
 
 import aiohttp
 from aiohttp import web
 
 from bot.clubs import _organizer_club
 from bot.db import Database
-from bot.hikes import now as hikes_now
+from bot.hikes import TZ, now as hikes_now
 from bot.ratelimit import client_ip, enforce
 from bot.web_chat import _bearer_token, read_json_body, require_session
 
@@ -54,6 +54,7 @@ MAX_QTY = 10
 ORDERS_PER_IP = (10, 60 * 60)          # не больше 10 заказов в час с одного IP
 FEEDBACK_PER_IP = (20, 60 * 60)
 TRACK_PER_IP = (120, 60)
+STUDENT_ANSWER_MAX = 500               # длина ответа на вопрос формы /feedback
 
 PLANS = [
     {"slug": "plan-club", "title": "Тариф «Клуб»", "price_kzt": 5000,
@@ -107,6 +108,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS feedback (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     kind       TEXT NOT NULL,                  -- 'order' (опрос после покупки) | 'contact' (обратная связь)
+                                               -- | 'student' (отзыв о платформе со страницы /feedback)
     order_id   INTEGER,
     user_id    INTEGER,
     rating     INTEGER,
@@ -285,25 +287,36 @@ class Shop:
                               (hikes_now().date().isoformat(), visitor))
 
     def metrics(self, days: int = 30) -> dict:
-        since = (hikes_now() - timedelta(days=days - 1)).date().isoformat()
+        """Цифры за последние days дней, считая сегодня. Проценты считаются только при ненулевом знаменателе."""
+        today = hikes_now().date()
+        first = today - timedelta(days=days - 1)
+        since = first.isoformat()
+        # web_users.created_at хранится в UTC, остальное — по времени Алматы: начало периода переводим в UTC
+        since_utc = datetime.combine(first, time.min, TZ).astimezone(timezone.utc).isoformat(timespec="seconds")
         q = lambda sql, *a: self.conn.execute(sql, a).fetchone()[0] or 0
+        pct = lambda part, whole: round(part / whole * 100, 1) if whole else 0.0
         visitors = q("SELECT COUNT(*) FROM page_views WHERE day >= ?", since)
+        signups = q("SELECT COUNT(*) FROM web_users WHERE is_demo = 0 AND created_at >= ?", since_utc)
         orders = q("SELECT COUNT(*) FROM orders WHERE substr(created_at, 1, 10) >= ?", since)
         paid = q("SELECT COUNT(*) FROM orders WHERE status IN ('paid', 'done') AND substr(created_at, 1, 10) >= ?", since)
         revenue = q("SELECT SUM(total_kzt) FROM orders WHERE status IN ('paid', 'done') AND substr(created_at, 1, 10) >= ?", since)
-        rating = self.conn.execute("SELECT AVG(rating), COUNT(rating) FROM feedback WHERE rating IS NOT NULL").fetchone()
+        rating = self.conn.execute("SELECT AVG(rating), COUNT(rating) FROM feedback WHERE rating IS NOT NULL "
+                                   "AND substr(created_at, 1, 10) >= ?", (since,)).fetchone()
         by_day = []
         for i in range(days - 1, -1, -1):
-            day = (hikes_now() - timedelta(days=i)).date().isoformat()
+            day = (today - timedelta(days=i)).isoformat()
             by_day.append({
                 "day": day,
                 "visitors": q("SELECT COUNT(*) FROM page_views WHERE day = ?", day),
                 "orders": q("SELECT COUNT(*) FROM orders WHERE substr(created_at, 1, 10) = ?", day),
             })
         return {
-            "days": days, "visitors": visitors, "orders": orders, "paid_orders": paid, "revenue_kzt": revenue,
+            "days": days, "since": since, "until": today.isoformat(),
+            "visitors": visitors, "signups": signups, "orders": orders, "paid_orders": paid, "revenue_kzt": revenue,
             "avg_check_kzt": round(revenue / paid) if paid else 0,
-            "conversion_pct": round(orders / visitors * 100, 1) if visitors else 0.0,
+            "conversion_pct": pct(orders, visitors),         # посещение → заказ
+            "paid_conversion_pct": pct(paid, orders),         # заказ → оплата
+            "visit_paid_pct": pct(paid, visitors),            # посещение → оплата
             "rating_avg": round(rating[0], 2) if rating[0] is not None else None, "rating_count": rating[1],
             "status_counts": {s: q("SELECT COUNT(*) FROM orders WHERE status = ?", s) for s in STATUSES},
             "by_day": by_day,
@@ -551,6 +564,27 @@ async def post_feedback(request: web.Request) -> web.Response:
         shop.add_feedback(kind="order", rating=rating, message=message, order_id=order["id"], user_id=order["user_id"],
                           name=order["name"], contact=order["phone"])
         return web.json_response({"ok": True}, status=201)
+    if data.get("kind") == "student":
+        # Отзыв о платформе со страницы /feedback: оценка обязательна, ответы и имя — по желанию.
+        # user_id не сохраняем: на странице обещано, что отзыв к аккаунту не привязывается.
+        try:
+            rating = int(data.get("rating"))
+        except (TypeError, ValueError):
+            rating = 0
+        if not 1 <= rating <= 5:
+            return web.json_response({"ok": False, "errors": {"rating": "поставьте оценку от 1 до 5"}}, status=400)
+        answers = {"liked": str(data.get("liked", "") or ""), "blockers": str(data.get("blockers", "") or "")}
+        for key, text in answers.items():
+            if len(text.strip()) > STUDENT_ANSWER_MAX:
+                errors[key] = f"не длиннее {STUDENT_ANSWER_MAX} знаков"
+        if errors:
+            return web.json_response({"ok": False, "errors": errors}, status=400)
+        liked, blockers = _field(answers, "liked", STUDENT_ANSWER_MAX), _field(answers, "blockers", STUDENT_ANSWER_MAX)
+        parts = [f"{label}: {text}" for label, text in (("Понравилось", liked), ("Мешает", blockers)) if text]
+        name = _field(data, "name", 80)
+        shop.add_feedback(kind="student", rating=rating, message="\n".join(parts), name=name)
+        notify_owner(request.app["db"], "Новый отзыв о Pople", [f"Оценка {rating} из 5" + (f", {name}" if name else ""), *parts])
+        return web.json_response({"ok": True}, status=201)
     name, contact = _field(data, "name", 80), _field(data, "contact", 120)
     if len(name) < 2:
         errors["name"] = "укажите имя"
@@ -669,13 +703,45 @@ async def organizer_order_paid(request: web.Request) -> web.Response:
     return web.json_response({"order": _club_order(db, shop.club_orders(club_id, number=number)[0])})
 
 
+def _decimal(value) -> str:
+    """Число для CSV с запятой: так его понимает Excel с русскими настройками."""
+    return str(value).replace(".", ",")
+
+
+def metrics_rows(m: dict) -> list[tuple[str, object]]:
+    """Строки выгрузки метрик: название и значение. Тот же состав, что на плитках во вкладке «Метрики»."""
+    return [
+        ("Уникальные посетители", m["visitors"]),
+        ("Регистрации (без демо-аккаунтов)", m["signups"]),
+        ("Заказы", m["orders"]),
+        ("Оплаченные заказы", m["paid_orders"]),
+        ("Выручка, ₸", m["revenue_kzt"]),
+        ("Средний чек, ₸", m["avg_check_kzt"]),
+        ("Конверсия посещение → заказ, %", _decimal(m["conversion_pct"])),
+        ("Конверсия заказ → оплата, %", _decimal(m["paid_conversion_pct"])),
+        ("Конверсия посещение → оплата, %", _decimal(m["visit_paid_pct"])),
+        ("Средняя оценка (из 5)", "" if m["rating_avg"] is None else _decimal(m["rating_avg"])),
+        ("Отзывов с оценкой", m["rating_count"]),
+    ]
+
+
 async def admin_metrics(request: web.Request) -> web.Response:
     _require_admin(request)
     try:
         days = max(1, min(int(request.query.get("days", 30)), 90))
     except ValueError:
         days = 30
-    return web.json_response(request.app["shop"].metrics(days))
+    m = request.app["shop"].metrics(days)
+    if request.query.get("format") == "csv":
+        period = f"{m['since']} — {m['until']} ({days} дн.)"
+        buf = io.StringIO()
+        writer = csv.writer(buf, delimiter=";")
+        writer.writerow(["Метрика", "Значение", "Период"])
+        for label, value in metrics_rows(m):
+            writer.writerow([label, value, period])
+        return web.Response(body=("\ufeff" + buf.getvalue()).encode("utf-8"), content_type="text/csv", charset="utf-8",
+                            headers={"Content-Disposition": f'attachment; filename="pople-metrics-{days}d-{m["until"]}.csv"'})
+    return web.json_response(m)
 
 
 async def admin_feedback(request: web.Request) -> web.Response:
