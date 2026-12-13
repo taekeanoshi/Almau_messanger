@@ -620,6 +620,8 @@ body:not(.authed) #nav-menu-btn{display:none}
 .compare th[scope=row]{text-align:left;font-weight:500}
 .compare thead th{border-top:none;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .compare td .ic{color:var(--acc);width:22px;height:22px}
+@media(max-width:560px){.compare{min-width:0}.compare th,.compare td{padding:10px 6px}.compare th:first-child{padding-left:14px;overflow-wrap:anywhere}
+ .compare thead th{font-size:11px;letter-spacing:.04em}.compare thead th+th,.compare td{width:68px}}
 
 /* оформление и заказ */
 .checkout h1,.order-page h1{font-size:clamp(28px,4vw,42px);margin:0 0 24px}
@@ -653,12 +655,14 @@ body:not(.authed) #nav-menu-btn{display:none}
 .pay-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin:0 0 16px}
 .pay-dl dt{color:var(--mute)}
 .pay-dl dd{margin:0}
-.stars{display:inline-flex;flex-direction:row-reverse;gap:4px}
+.stars{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px}
 .stars input{position:absolute;opacity:0;width:1px;height:1px}
 .stars label{font-size:34px;line-height:1;color:var(--line);cursor:pointer}
 .stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#e8a20c}
 .stars input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
-.stars-static{font-size:28px;color:#e8a20c;margin:0;letter-spacing:2px}
+.stars label .ic{display:block;width:1em;height:1em}
+.stars-static{display:flex;gap:2px;font-size:28px;color:#e8a20c;margin:8px 0}
+.stars-static .ic{width:1em;height:1em}
 @media(max-width:900px){.checkout-grid,.order-grid{grid-template-columns:1fr}.checkout-summary,.order-grid aside{position:static}.checkout-summary{order:-1}}
 
 /* о проекте, контакты, 404 */

@@ -146,7 +146,7 @@ async def reports(request: web.Request) -> web.Response:
     out = []
     for r in db.web_reports(only_open=only_open):
         messages = [{"from_target": m["sender_id"] == r["target_id"], "kind": m["kind"],
-                     "text": m["text"] if m["kind"] != "photo" else "📷 Фото", "at": m["created_at"]}
+                     "text": m["text"] if m["kind"] != "photo" else "Фото", "at": m["created_at"]}
                     for m in db.recent_dialog_messages(r["dialog_id"])]
         out.append({
             "id": r["id"], "created_at": r["created_at"], "reason": r["reason"], "resolved": bool(r["resolved"]),

@@ -131,7 +131,7 @@ async function renderAdminDemo() {
     <p class="muted small" style="margin:0">Нажмите «Удалить всех демо» перед тем, как открыть платформу настоящим студентам.</p></div>
     <div class="card stack" style="margin-top:14px">
     <p style="margin:0"><b>Резервная копия базы</b> — все аккаунты, записи на события, заявки и оценки одним файлом. Скачивайте перед важными событиями и после каждого крупного обновления.</p>
-    <div class="actions"><button type="button" class="btn" data-admin-backup>⬇ Скачать резервную копию</button></div></div>`;
+    <div class="actions"><button type="button" class="btn" data-admin-backup>${ic("download")} Скачать резервную копию</button></div></div>`;
 }
 
 // ---------- продажи: заказы, метрики, отзывы ----------
@@ -207,7 +207,7 @@ function renderAdminMetrics() {
   $("admin-body").innerHTML = `<div class="row between metrics-bar">
       <div class="filters" role="group" aria-label="Период">${METRIC_PERIODS.map(d =>
         `<button type="button" data-metrics-days="${d}" class="${d === adminMetricsDays ? "on" : ""}">${d} дней</button>`).join("")}</div>
-      <button type="button" class="btn ghost sm" data-metrics-csv>Скачать CSV</button>
+      <button type="button" class="btn ghost sm" data-metrics-csv>${ic("download")} Скачать CSV</button>
     </div>
     <div id="admin-metrics"><div class="empty">Загрузка…</div></div>`;
   loadAdminMetrics();
@@ -220,7 +220,7 @@ async function renderAdminFeedback() {
     body.innerHTML = feedback.length ? feedback.map(f => `<div class="card fb-card" data-feedback-kind="${esc(f.kind)}" style="margin-bottom:10px">
       <div class="row between"><b>${esc(FEEDBACK_KINDS[f.kind] || "Отзыв")}${f.kind === "order" ? " " + esc(f.number || "") : ""}</b>
         <span class="muted small">${esc(fmtDate(f.created_at))}</span></div>
-      ${f.rating ? `<p class="stars-static" style="font-size:20px" aria-label="Оценка ${f.rating} из 5">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</p>` : ""}
+      ${f.rating ? `<p class="stars-static" style="font-size:20px" role="img" aria-label="Оценка ${f.rating} из 5">${stars(f.rating)}</p>` : ""}
       <p class="fb-text">${esc(f.message || "без комментария")}</p>
       <p class="muted small" style="margin:0">${esc(f.name || "Без подписи")}${f.contact ? " · " + esc(f.contact) : ""}</p></div>`).join("")
       : `<div class="empty">Отзывов и сообщений пока нет.</div>`;

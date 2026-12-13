@@ -9,6 +9,8 @@ const API = (document.querySelector('meta[name="pople-api"]')?.content || "").re
 const $ = id => document.getElementById(id);
 // Иконка из собственного набора (спрайт в index.html): ic("ticket") → <svg>.
 const ic = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// Оценка звёздами: закрашенные и контурные иконки из спрайта (rating — целое 0..5)
+const stars = rating => ic("star-full").repeat(rating) + ic("star").repeat(5 - rating);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -361,6 +363,13 @@ const PAGE_META = {
   pricing: ["Тарифы для клубов — Pople", "Тариф «Клуб» 5 000 ₸ и «Партнёр» 10 000 ₸ в месяц: запись с лимитом мест, явка, письма участникам."],
   clubs: ["Студенческие клубы AlmaU — Pople", "Каталог клубов AlmaU: подпишитесь, чтобы видеть их события первыми."],
   partners: ["Клубы-партнёры Pople", "Summit Seekers, Remus, Hunters, Mafia AlmaU и MOF работают через Pople."],
+  summit: ["Summit Seekers — горный клуб AlmaU: походы и лекции — Pople", "Горный клуб AlmaU: лекции о туризме и походы в горы. Выберите поход и запишитесь через Pople."],
+  remus: ["Remus — студенческие вечеринки в Алматы — Pople", "С 2015 года Remus собирает студентов Алматы на вечеринки: DTMM, Remus Night, Secret Santa и AVA. Билеты — через Pople."],
+  hunters: ["Hunters — амбассадоры AlmaU — Pople", "Команда амбассадоров AlmaU: дни открытых дверей, выставки и студенческие вечеринки. Запишитесь волонтёром через Pople."],
+  mafia: ["Mafia AlmaU — мафия, бункер и D&D по пятницам — Pople", "Каждую пятницу вечером: мафия, бункер и D&D в формате антикафе, тематические игры и турниры. Запись на игру — через Pople."],
+  mof: ["MOF — Mass On Family: MOF DATE, MOF DAY, MOF ISSYK — Pople", "MOF проводит мероприятия по всему городу и в других вузах: MOF DATE, MOF DAY, MOF ISSYK, фотоохота и кемпинг. Билеты — через Pople."],
+  event: ["Событие клуба AlmaU — Pople", "Дата, место, цена и запись на событие студенческого клуба AlmaU."],
+  rsvp: ["Ответ на приглашение — Pople", "Подтвердите, что придёте на событие, или освободите место."],
   about: ["О проекте Pople", "Кто делает Pople, зачем и что уже работает: студенческий проект AlmaU."],
   contacts: ["Контакты Pople", "Напишите команде Pople: форма обратной связи и контакты."],
   feedback: ["Отзыв о Pople", "Расскажите, как вам Pople: что понравилось, что мешает и оценка от 1 до 5. Около минуты, имя можно не указывать."],
@@ -373,13 +382,16 @@ const PAGE_META = {
   login: ["Вход и регистрация — Pople", "Войдите или зарегистрируйтесь в Pople."],
   notfound: ["Страница не найдена — Pople", "Такой страницы нет."],
 };
-function setPageMeta(id) {
-  const [title, description] = PAGE_META[id] || [`${document.querySelector("#p-" + id + " h1")?.textContent || "Pople"} — Pople`, PAGE_META.home[1]];
+function setPageMeta(id, pageTitle = "") {
+  let [title, description] = PAGE_META[id] || [`${document.querySelector("#p-" + id + " h1")?.textContent || "Pople"} — Pople`, PAGE_META.home[1]];
+  if (pageTitle) title = `${pageTitle} — Pople`;   // страница с данными с сервера: событие, заказ
+  const address = location.origin + location.pathname;
   document.title = title;
   document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
   document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
-  document.querySelector('link[rel="canonical"]')?.setAttribute("href", location.origin + location.pathname);
+  document.querySelector('meta[property="og:url"]')?.setAttribute("content", address);
+  document.querySelector('link[rel="canonical"]')?.setAttribute("href", address);
 }
 // «#summit» и «summit» → «/summit»; внешние ссылки и уже готовые пути не трогаем.
 const toPath = link => !link ? "/" : link.startsWith("#") ? "/" + link.slice(1) : link;

@@ -866,7 +866,7 @@ def _message_preview(m) -> str:
     if m is None:
         return ""
     if m["kind"] == "photo":
-        return "📷 Фото"
+        return "Фото"
     return m["text"][:80]
 
 

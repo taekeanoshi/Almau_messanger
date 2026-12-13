@@ -200,7 +200,7 @@ function optionRow(index, checked = false) {
 function questionsHtml(questions, kind) {
   const list = questions.length ? questions.map((q, i) => `<div class="q" data-question="${q.id}">
       <div class="row between"><p>${i + 1}. ${esc(q.text)}</p><button type="button" class="linkbtn small" data-act="delete-question" data-kind="${kind}">удалить</button></div>
-      ${q.options.map((o, oi) => `<span class="pill ${oi === q.correct_index ? "ok" : ""}" style="margin:0 4px 4px 0">${oi === q.correct_index ? "✓ " : ""}${esc(o)}</span>`).join("")}</div>`).join("")
+      ${q.options.map((o, oi) => `<span class="pill ${oi === q.correct_index ? "ok" : ""}" style="margin:0 4px 4px 0">${oi === q.correct_index ? ic("check") + " " : ""}${esc(o)}</span>`).join("")}</div>`).join("")
     : `<p class="muted small" style="margin:0 0 8px">Вопросов пока нет.</p>`;
   return `${list}<form class="form" data-form="add-question" data-kind="${kind}" style="margin-top:12px">
     <label>Новый вопрос<input name="text" maxlength="500" required></label>

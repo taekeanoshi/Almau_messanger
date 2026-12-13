@@ -90,6 +90,7 @@ async function loadEventPage() {
     if (!siteClubs.length) { try { siteClubs = await fetchJson("/data/clubs.json"); } catch {} }
     const club = siteClubs.find(c => c.id === event.club);
     const closed = event.status !== "open";
+    if (currentPage === "event" && routeArgs[0] === id) setPageMeta("event", event.title);
     box.innerHTML = `
       ${club ? `<div class="event-club">${club.logo ? `<img src="${esc(club.logo)}" alt="">` : ""}<span>${esc(club.name)}</span>
         ${followBtn(club.id)}</div>` : ""}
@@ -302,11 +303,11 @@ async function loadCabinetSignups(eventId) {
         ? `<label class="att"><input type="checkbox" data-cab-att="${s.user_id}" ${s.attended ? "checked" : ""}> пришёл</label>`
         : `<span class="pill warn">ожидание · №${s.waitlist_position}</span>`}</div>`;
     box.innerHTML = `<div class="card">
-      <h3>${esc(event.title)} · ${esc(fmtAt(event.start))}<a href="/cabinet" id="cab-signups-close">закрыть ✕</a></h3>
+      <h3>${esc(event.title)} · ${esc(fmtAt(event.start))}<a href="/cabinet" id="cab-signups-close">закрыть ${ic("x")}</a></h3>
       <p class="muted small" style="margin:0 0 10px">Идут: ${event.going} из ${event.capacity} · лист ожидания: ${event.waitlist} · подтвердили: ${event.confirmed} · пришли: <b id="cab-attended">${event.attended}</b></p>
       <p class="muted small" style="margin:0 0 10px">Откуда пришли: ${Object.entries(event.sources).map(([k, v]) => `${esc(SRC[k] || k)} — ${v}`).join(", ") || "—"}</p>
       <div class="row" style="margin-bottom:12px">
-        <button type="button" class="btn sm ghost" data-cab-csv="${esc(event.id)}">⬇ Скачать список (CSV)</button>${proTag}
+        <button type="button" class="btn sm ghost" data-cab-csv="${esc(event.id)}">${ic("download")} Скачать список (CSV)</button>${proTag}
       </div>
       ${going.length ? `<p class="small muted" style="margin:0 0 6px">Отмечайте пришедших на входе — явка посчитается сама. ${proTag}</p>` + going.map(row).join("") : `<div class="empty">Пока никто не записался.</div>`}
       ${waiting.length ? `<h4 style="margin:16px 0 6px">Лист ожидания</h4>` + waiting.map(row).join("") : ""}

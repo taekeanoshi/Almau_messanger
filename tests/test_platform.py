@@ -339,7 +339,7 @@ def test_direct_chat_unread_counts_preview_and_photos(monkeypatch):
             assert (await (await client.get("/api/chat/unread", headers=auth(ta))).json())["unread"] == 0
             resp = await client.get("/api/chat/direct/list", headers=auth(tb))
             dialog = (await resp.json())["dialogs"][0]
-            assert dialog["unread"] == 2 and dialog["last_text"] == "📷 Фото" and dialog["last_mine"] is False
+            assert dialog["unread"] == 2 and dialog["last_text"] == "Фото" and dialog["last_mine"] is False
             assert dialog["partner"]["first_name"] == "Аян"
 
             # Открыл диалог — прочитано; фото доступно участнику

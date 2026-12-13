@@ -62,11 +62,11 @@ def _email_html(text: str, link: str, buttons: list[tuple[str, str]] | None = No
     btns = buttons or ([("Открыть в Pople", SITE_URL + "/" + link)] if link else [])
     btn_html = "".join(
         f'<a href="{html.escape(url)}" style="display:inline-block;margin:6px 8px 0 0;padding:12px 20px;'
-        f'background:#a78bfa;color:#0b0b0f;border-radius:999px;text-decoration:none;font-weight:700">'
+        f'background:#1f5e4a;color:#ffffff;border-radius:10px;text-decoration:none;font-weight:700">'
         f'{html.escape(label)}</a>' for label, url in btns)
-    return (f'<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#111">'
+    return (f'<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1d1b17">'
             f'<p>{html.escape(text)}</p><p>{btn_html}</p>'
-            f'<p style="color:#777;font-size:13px">Pople — студенческая платформа AlmaU. '
+            f'<p style="color:#6b655a;font-size:13px">Pople — студенческая платформа AlmaU. '
             f'Письмо пришло, потому что вы записались на событие клуба.</p></div>')
 
 
@@ -143,7 +143,7 @@ def run_reminders(db: Database) -> int:
                f"Напоминание: «{hike.title}» — {when(hike)}, место: {hike.meeting_point or 'уточняется'}. "
                f"Подтвердите, что придёте, или освободите место для других.", event_link(hike),
                email_subject=f"Завтра: {hike.title} — подтвердите, что придёте",
-               buttons=[("✅ Приду", rsvp + "/yes"), ("Не смогу", rsvp + "/no")])
+               buttons=[("Приду", rsvp + "/yes"), ("Не смогу", rsvp + "/no")])
         sent += 1
     return sent
 

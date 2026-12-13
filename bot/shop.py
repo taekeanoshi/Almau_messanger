@@ -332,8 +332,8 @@ def _queue_email_to(db: Database, to_email: str, subject: str, lines: list[str],
     if button:
         body += (f'<p><a href="{html.escape(button[1])}" style="display:inline-block;padding:12px 20px;background:#1f5e4a;'
                  f'color:#fff;border-radius:10px;text-decoration:none;font-weight:700">{html.escape(button[0])}</a></p>')
-    page = (f'<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1c1b19">{body}'
-            f'<p style="color:#77736b;font-size:13px">Pople — студенческая платформа AlmaU.</p></div>')
+    page = (f'<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1d1b17">{body}'
+            f'<p style="color:#6b655a;font-size:13px">Pople — студенческая платформа AlmaU.</p></div>')
     with db.conn:
         db.conn.execute("INSERT INTO email_outbox (to_email, subject, html, created_at) VALUES (?, ?, ?, ?)",
                         (to_email, subject[:150], page, _stamp()))

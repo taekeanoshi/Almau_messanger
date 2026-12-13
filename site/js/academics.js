@@ -344,7 +344,7 @@ const ACAD_FORMS = {
     form.hidden = true;
     $(`quiz-result-${lessonId}`).innerHTML = `<div class="box"><p style="margin:0 0 10px"><b>Результат: ${r.correct_count} из ${r.total_count} (${Math.round(r.score)}%)</b></p>
       ${r.results.map((q, i) => `<div class="q"><p>${i + 1}. ${esc(q.text)}</p>
-        <span class="${q.is_correct ? "right" : "wrong"}">${q.is_correct ? "✓ Верно" : "✗ Неверно"}${q.selected != null && q.options[q.selected] != null ? `: ${esc(q.options[q.selected])}` : ""}</span>
+        <span class="${q.is_correct ? "right" : "wrong"}">${q.is_correct ? ic("check") + " Верно" : ic("x") + " Неверно"}${q.selected != null && q.options[q.selected] != null ? `: ${esc(q.options[q.selected])}` : ""}</span>
         ${q.is_correct ? "" : `<br><span class="muted small">Правильный ответ: ${esc(q.options[q.correct_index])}</span>`}</div>`).join("")}
       <button type="button" class="btn ghost sm" data-act="toggle-quiz" data-id="${lessonId}" style="margin-top:10px">Пройти заново</button></div>`;
   },

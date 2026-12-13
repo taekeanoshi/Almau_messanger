@@ -254,9 +254,9 @@ function orderView(o, token) {
       <div class="tk-stub"><b class="tk-price">${money(o.total_kzt)}</b><span class="small muted">${o.status === "new" ? "ждёт оплаты" : "оплачен"}</span></div>
     </div>` : "";
   const survey = (o.status === "paid" || o.status === "done")
-    ? (o.feedback ? `<div class="card"><h2>Спасибо за оценку</h2><p class="stars-static">${"★".repeat(o.feedback.rating)}${"☆".repeat(5 - o.feedback.rating)}</p>${o.feedback.message ? `<p class="muted">${esc(o.feedback.message)}</p>` : ""}</div>`
+    ? (o.feedback ? `<div class="card"><h2>Спасибо за оценку</h2><p class="stars-static" role="img" aria-label="Оценка ${o.feedback.rating} из 5">${stars(o.feedback.rating)}</p>${o.feedback.message ? `<p class="muted">${esc(o.feedback.message)}</p>` : ""}</div>`
       : `<form class="card form" id="survey-form"><h2>Оцените покупку</h2><p class="muted small">10 секунд: оценка от 1 до 5 и пара слов, если хотите.</p>
-          <div class="stars" role="radiogroup" aria-label="Оценка">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rating" value="${n}" id="star-${n}"><label for="star-${n}" title="${n}">★</label>`).join("")}</div>
+          <div class="stars" role="radiogroup" aria-label="Оценка">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rating" value="${n}" id="star-${n}" aria-label="${n} из 5"><label for="star-${n}" title="${n}">${ic("star-full")}</label>`).join("")}</div>
           <small class="field-error" data-err="rating"></small>
           <label>Комментарий<textarea name="message" maxlength="1000" placeholder="Что понравилось, что улучшить"></textarea></label>
           <button class="btn" type="submit">Отправить оценку</button></form>`)
