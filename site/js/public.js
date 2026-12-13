@@ -19,10 +19,10 @@ function renderFilters(el, list, render) {
   };
 }
 
-// Логотип, если он есть, иначе эмодзи
+// Логотип, если он есть, иначе кружок с первой буквой названия — чтобы над названием не оставалось пустого места
 const badge = (logo, emoji, name) => logo
   ? `<img class="badge" src="${esc(logo)}" alt="Логотип ${esc(name)}" loading="lazy">`
-  : `<div class="glyph">${esc(emoji)}</div>`;
+  : `<div class="badge badge-letter" aria-hidden="true">${esc(String(name || "").trim().charAt(0).toUpperCase())}</div>`;
 let clubLogos = {};  // id клуба -> путь к логотипу, для карточек ивентов
 
 function clubTile(c) {
@@ -204,7 +204,7 @@ function hikeCard(h, mine, clubName = "") {
     <h3>${isHike ? "" : (EVENT_KIND_ICON[h.kind] || "") + " "}${esc(h.title)}</h3>
     ${h.route ? `<p>${esc(h.route)}</p>` : ""}
     <div class="meta">${isHike ? `<span>${ic("mountain")} ${esc(h.difficulty)}</span>` : ""}<span>${ic("timer")} ~${esc(String(h.duration_hours).replace(".", ","))} ч</span><span>${ic("wallet")} ${esc(h.price)}</span></div>
-    <p>${ic("pin")} ${isHike ? "Сбор" : "Место"}: ${esc(h.meeting_point || "уточняется")}</p>
+    ${hasPlace(h.meeting_point) ? `<p>${ic("pin")} ${isHike ? "Сбор" : "Место"}: ${esc(h.meeting_point)}</p>` : ""}
     <div class="spots">${esc(spots)}</div>
     ${live ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ""}
     ${hikeActions(h, mine)}
@@ -431,6 +431,7 @@ async function renderPartners() {
   }
   const partners = siteClubs.filter(c => c.partner);
   $("partners-count").textContent = partners.length ? `${partners.length}` : "";
+  $("partners-count").hidden = !partners.length;
   box.innerHTML = partners.length ? partners.map(partnerCard).join("") : `<div class="empty">Партнёров пока нет.</div>`;
 }
 

@@ -106,6 +106,11 @@ _MONTHS = ("января", "февраля", "марта", "апреля", "ма
            "ноября", "декабря")
 
 
+def place(hike) -> str:
+    """«, место: …» для уведомлений. Если место не указано, фрагмент не выводим вовсе."""
+    return f", место: {hike.meeting_point}" if (hike.meeting_point or "").strip() else ""
+
+
 def when(hike) -> str:
     """«2026-12-12T19:00» → «12 декабря в 19:00» — так дата читается в уведомлениях."""
     d = datetime.fromisoformat(hike.start_at)
@@ -140,7 +145,7 @@ def run_reminders(db: Database) -> int:
                             (token, hike.id, row["user_id"]))
         rsvp = f"{SITE_URL}/#rsvp/{token}"
         notify(db, -row["user_id"],
-               f"Напоминание: «{hike.title}» — {when(hike)}, место: {hike.meeting_point or 'уточняется'}. "
+               f"Напоминание: «{hike.title}» — {when(hike)}{place(hike)}. "
                f"Подтвердите, что придёте, или освободите место для других.", event_link(hike),
                email_subject=f"Завтра: {hike.title} — подтвердите, что придёте",
                buttons=[("Приду", rsvp + "/yes"), ("Не смогу", rsvp + "/no")])
@@ -437,8 +442,7 @@ async def organizer_update(request: web.Request) -> web.Response:
     going_before = {s.user_id for s in db.hikes.signups(before.id) if s.status == "going"}
     hike = db.hikes.update(before.id, **fields)
     if (hike.start_at, hike.meeting_point) != (before.start_at, before.meeting_point):
-        notify_signups(db, hike.id, f"Изменения в «{hike.title}»: {when(hike)}, "
-                                    f"место: {hike.meeting_point or 'уточняется'}.", event_link(hike),
+        notify_signups(db, hike.id, f"Изменения в «{hike.title}»: {when(hike)}{place(hike)}.", event_link(hike),
                        email_subject=f"Изменения: {hike.title}")
     for s in db.hikes.signups(hike.id):   # кого подняли из листа ожидания после увеличения мест
         if s.status == "going" and s.user_id not in going_before:

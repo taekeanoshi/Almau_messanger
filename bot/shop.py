@@ -51,8 +51,9 @@ STATUS_MESSAGES = {"paid": "Оплата получена, заказ подтв
                    "cancelled": "Заказ отменён."}
 CSV_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 MAX_QTY = 10
-ORDERS_PER_IP = (10, 60 * 60)          # не больше 10 заказов в час с одного IP
-FEEDBACK_PER_IP = (20, 60 * 60)
+# Лимиты с запасом на общий Wi-Fi вуза: у всей аудитории один внешний адрес.
+ORDERS_PER_IP = (60, 60 * 60)          # не больше 60 заказов в час с одного IP
+FEEDBACK_PER_IP = (200, 60 * 60)
 TRACK_PER_IP = (120, 60)
 STUDENT_ANSWER_MAX = 500               # длина ответа на вопрос формы /feedback
 
@@ -127,6 +128,8 @@ CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
 """
 
 PRICE_RE = re.compile(r"\d[\d\s ]*")
+VISITOR_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+PHONE_PLAIN_RE = re.compile(r"^\+[0-9 ()-]+$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -294,10 +297,15 @@ class Shop:
         # web_users.created_at хранится в UTC, остальное — по времени Алматы: начало периода переводим в UTC
         since_utc = datetime.combine(first, time.min, TZ).astimezone(timezone.utc).isoformat(timespec="seconds")
         q = lambda sql, *a: self.conn.execute(sql, a).fetchone()[0] or 0
-        pct = lambda part, whole: round(part / whole * 100, 1) if whole else 0.0
+        # Доля не бывает больше 100%: счётчик посещений режут блокировщики, а заказы считаются все.
+        pct = lambda part, whole: min(100.0, round(part / whole * 100, 1)) if whole else 0.0
         visitors = q("SELECT COUNT(*) FROM page_views WHERE day >= ?", since)
         signups = q("SELECT COUNT(*) FROM web_users WHERE is_demo = 0 AND created_at >= ?", since_utc)
         orders = q("SELECT COUNT(*) FROM orders WHERE substr(created_at, 1, 10) >= ?", since)
+        # Для доли от посетителей считаем покупателей, а не заказы: один человек может оформить несколько заказов.
+        buyers = q("SELECT COUNT(DISTINCT phone) FROM orders WHERE substr(created_at, 1, 10) >= ?", since)
+        paid_buyers = q("SELECT COUNT(DISTINCT phone) FROM orders WHERE status IN ('paid', 'done') "
+                        "AND substr(created_at, 1, 10) >= ?", since)
         paid = q("SELECT COUNT(*) FROM orders WHERE status IN ('paid', 'done') AND substr(created_at, 1, 10) >= ?", since)
         revenue = q("SELECT SUM(total_kzt) FROM orders WHERE status IN ('paid', 'done') AND substr(created_at, 1, 10) >= ?", since)
         rating = self.conn.execute("SELECT AVG(rating), COUNT(rating) FROM feedback WHERE rating IS NOT NULL "
@@ -314,9 +322,10 @@ class Shop:
             "days": days, "since": since, "until": today.isoformat(),
             "visitors": visitors, "signups": signups, "orders": orders, "paid_orders": paid, "revenue_kzt": revenue,
             "avg_check_kzt": round(revenue / paid) if paid else 0,
-            "conversion_pct": pct(orders, visitors),         # посещение → заказ
+            "buyers": buyers,
+            "conversion_pct": pct(buyers, visitors),         # посетитель → покупатель с заказом
             "paid_conversion_pct": pct(paid, orders),         # заказ → оплата
-            "visit_paid_pct": pct(paid, visitors),            # посещение → оплата
+            "visit_paid_pct": pct(paid_buyers, visitors),     # посетитель → покупатель с оплаченным заказом
             "rating_avg": round(rating[0], 2) if rating[0] is not None else None, "rating_count": rating[1],
             "status_counts": {s: q("SELECT COUNT(*) FROM orders WHERE status = ?", s) for s in STATUSES},
             "by_day": by_day,
@@ -465,13 +474,13 @@ async def create_order(request: web.Request) -> web.Response:
     errors = {}
     try:
         product = shop.product(int(data.get("product_id")))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         product = None
     if product is None or not product["active"]:
         raise web.HTTPNotFound(reason="product not found")
     try:
         qty = int(data.get("qty", 1))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         qty = 0
     if product["kind"] == "plan":
         qty = 1
@@ -483,6 +492,11 @@ async def create_order(request: web.Request) -> web.Response:
     if len(name) < 2:
         errors["name"] = "укажите имя"
     digits = re.sub(r"\D", "", phone)
+    if not phone.startswith("+"):               # «8 700 111 22 33» и «700 111 22 33» — тот же номер, что +7 700 111 22 33
+        if len(digits) == 11 and digits[0] == "8":
+            digits = "7" + digits[1:]
+        elif len(digits) == 10:
+            digits = "7" + digits
     if not 10 <= len(digits) <= 12:
         errors["phone"] = "телефон в формате +7 700 123 45 67"
     if email and not EMAIL_RE.match(email):
@@ -557,7 +571,7 @@ async def post_feedback(request: web.Request) -> web.Response:
         order = _order_by_token(request, number, str(data.get("t", "")))
         try:
             rating = int(data.get("rating"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             rating = 0
         if not 1 <= rating <= 5:
             return web.json_response({"ok": False, "errors": {"rating": "поставьте оценку от 1 до 5"}}, status=400)
@@ -569,7 +583,7 @@ async def post_feedback(request: web.Request) -> web.Response:
         # user_id не сохраняем: на странице обещано, что отзыв к аккаунту не привязывается.
         try:
             rating = int(data.get("rating"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             rating = 0
         if not 1 <= rating <= 5:
             return web.json_response({"ok": False, "errors": {"rating": "поставьте оценку от 1 до 5"}}, status=400)
@@ -602,9 +616,19 @@ async def post_feedback(request: web.Request) -> web.Response:
 
 
 async def track(request: web.Request) -> web.Response:
+    """Посетитель — случайная метка, которую сайт хранит в браузере (не cookie). Так люди за одним Wi-Fi
+    не склеиваются в одного. Старые вкладки без метки считаем по-прежнему: адрес и браузер. В базу идёт только хеш."""
     enforce(request, f"track-ip:{client_ip(request)}", *TRACK_PER_IP)
     day = hikes_now().date().isoformat()
-    raw = f"{client_ip(request)}|{request.headers.get('User-Agent', '')}|{day}"
+    try:
+        data = await request.json() if request.can_read_body else {}
+    except ValueError:
+        data = {}
+    vid = data.get("v") if isinstance(data, dict) else None
+    if isinstance(vid, str) and VISITOR_RE.match(vid):
+        raw = f"v|{vid}|{day}"
+    else:
+        raw = f"{client_ip(request)}|{request.headers.get('User-Agent', '')}|{day}"
     request.app["shop"].track(hashlib.sha256(raw.encode()).hexdigest()[:20])
     return web.json_response({"ok": True})
 
@@ -649,17 +673,49 @@ async def admin_set_status(request: web.Request) -> web.Response:
 
 # ---------- заказы клуба в кабинете организатора ----------
 
-def _club_order(db: Database, o: sqlite3.Row) -> dict:
-    """Заказ глазами организатора: только то, что нужно на входе. Почту и комментарий покупателя не отдаём."""
+def demo_limited(user) -> bool:
+    """Демо-организатор с паролем по умолчанию: пароль лежит в открытом репозитории, под ним может войти кто угодно.
+    Такой вход не видит телефоны покупателей целиком и не отмечает оплату. Свой пароль (DEMO_LOGIN_PASSWORD) снимает ограничение."""
+    return bool(user["is_demo"]) and not os.getenv("DEMO_LOGIN_PASSWORD", "")
+
+
+def mask_phone(phone: str) -> str:
+    """«+7 701 555 12 34» → «+7 701 ••• •• 34»: видно, что телефон есть, но позвонить по нему нельзя."""
+    keep_head, total, seen, out = 4, len(re.sub(r"\D", "", phone)), 0, []
+    for ch in phone:
+        if ch.isdigit():
+            seen += 1
+            out.append(ch if seen <= keep_head or seen > total - 2 else "•")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _club_order(db: Database, o: sqlite3.Row, limited: bool = False) -> dict:
+    """Заказ глазами организатора: только то, что нужно на входе. Почту и комментарий покупателя не отдаём.
+    can_mark_paid — может ли этот вход отметить оплату: только оплату на месте (перевод на Kaspi идёт на счёт
+    платформы, его сверяет админ) и не из общедоступного демо-входа."""
     event = _hike_info(db, o["hike_id"])
     return {
-        "number": o["number"], "name": o["name"], "phone": o["phone"], "qty": o["qty"],
+        "number": o["number"], "name": o["name"], "phone": mask_phone(o["phone"]) if limited else o["phone"], "qty": o["qty"],
+        "can_mark_paid": o["status"] == "new" and o["payment_method"] == "onsite" and not limited,
         "total_kzt": o["club_total_kzt"], "payment_method": o["payment_method"],
         "status": o["status"], "status_name": STATUS_NAMES[o["status"]],
         "client_paid": bool(o["client_paid_at"]), "created_at": o["created_at"],
         "event": {"id": event["id"], "title": event["title"], "start": event["start"]} if event else None,
         "title": event["title"] if event else o["item_title"],
     }
+
+
+def csv_phone(phone: str) -> str:
+    """Телефон для CSV без «+» в начале: «+77015551234» → «7 701 555 12 34». Иначе защита от формул ставит
+    апостроф перед каждым номером, а Excel показывает его как обычный символ."""
+    if not PHONE_PLAIN_RE.match(phone):
+        return phone
+    digits = re.sub(r"\D", "", phone)
+    if len(digits) == 11:
+        return f"{digits[0]} {digits[1:4]} {digits[4:7]} {digits[7:9]} {digits[9:]}"
+    return phone
 
 
 def csv_cell(value):
@@ -671,26 +727,31 @@ def csv_cell(value):
 
 async def organizer_orders(request: web.Request) -> web.Response:
     """Заказы на билеты событий клуба. ?format=csv — тот же список файлом для Excel."""
-    _, club_id = _organizer_club(request)
+    user, club_id = _organizer_club(request)
     db: Database = request.app["db"]
     shop: Shop = request.app["shop"]
-    orders = [_club_order(db, o) for o in shop.club_orders(club_id)]
+    limited = demo_limited(user)
+    orders = [_club_order(db, o, limited) for o in shop.club_orders(club_id)]
     if request.query.get("format") == "csv":
         buf = io.StringIO()
         writer = csv.writer(buf, delimiter=";")
         writer.writerow(["Номер", "Дата заказа", "Событие", "Имя", "Телефон", "Количество", "Сумма, ₸", "Оплата", "Статус"])
         for o in orders:
             writer.writerow([csv_cell(v) for v in (
-                o["number"], o["created_at"].replace("T", " ")[:16], o["title"], o["name"], o["phone"], o["qty"],
+                o["number"], o["created_at"].replace("T", " ")[:16], o["title"], o["name"], csv_phone(o["phone"]), o["qty"],
                 o["total_kzt"], PAYMENT_NAMES.get(o["payment_method"], o["payment_method"]), o["status_name"])])
         return web.Response(body=("\ufeff" + buf.getvalue()).encode("utf-8"), content_type="text/csv", charset="utf-8",
                             headers={"Content-Disposition": f'attachment; filename="zakazy-{club_id}.csv"'})
-    return web.json_response({"orders": orders})
+    return web.json_response({"orders": orders, "demo_limited": limited})
 
 
 async def organizer_order_paid(request: web.Request) -> web.Response:
-    """Организатор отмечает оплату заказа своего клуба. Чужой заказ и заказ тарифа — 404, как чужое событие."""
-    _, club_id = _organizer_club(request)
+    """Организатор отмечает оплату на месте для заказа своего клуба. Чужой заказ и заказ тарифа — 404,
+    как чужое событие. Перевод на Kaspi идёт на счёт платформы — его подтверждает админ (409).
+    Общедоступный демо-вход оплату не отмечает (403): покупателю ушло бы письмо «Оплата получена»."""
+    user, club_id = _organizer_club(request)
+    if demo_limited(user):
+        raise web.HTTPForbidden(reason="demo account cannot mark payment")
     db: Database = request.app["db"]
     shop: Shop = request.app["shop"]
     number = request.match_info["number"]
@@ -699,6 +760,8 @@ async def organizer_order_paid(request: web.Request) -> web.Response:
         raise web.HTTPNotFound(reason="order not found")
     if found[0]["status"] != "new":
         raise web.HTTPConflict(reason="order is not new")
+    if found[0]["payment_method"] != "onsite":
+        raise web.HTTPConflict(reason="kaspi transfer is confirmed by admin")
     change_status(db, shop, number, "paid")
     return web.json_response({"order": _club_order(db, shop.club_orders(club_id, number=number)[0])})
 

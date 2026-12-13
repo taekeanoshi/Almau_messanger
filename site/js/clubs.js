@@ -178,7 +178,7 @@ function cabinetEventRow(e, past) {
   const turnout = past ? (e.turnout != null ? `<span class="pill ok">явка ${e.turnout}%</span>` : `<span class="pill">явка не отмечена</span>`) : "";
   return `<div class="cab-event" data-id="${esc(e.id)}">
     <div class="grow"><b>${EVENT_KIND_ICON[e.kind] || ic("pin")} ${esc(e.title)}</b>
-      <small>${esc(fmtAt(e.start))} · ${esc(e.meeting_point || "место уточняется")}</small>
+      <small>${esc(fmtAt(e.start))}${hasPlace(e.meeting_point) ? " · " + esc(e.meeting_point) : ""}</small>
       <div class="bar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(e.going * 100 / e.capacity))}%"></i></div>
       <small>Записались: ${fill}${!past && e.confirmed ? ` · подтвердили: ${e.confirmed}` : ""} ${turnout}</small></div>
     <div class="row cab-actions">
@@ -250,16 +250,17 @@ function cabinetOrderRow(o) {
       <small>Заказ ${esc(o.number)} · <span class="tel">${esc(o.phone)}</span></small>
       <small>${esc(o.title)}${o.event ? " · " + esc(fmtAt(o.event.start)) : ""}</small>
       <small>${o.qty} ${plural(o.qty, "билет", "билета", "билетов")} · ${money(o.total_kzt)} · оплата ${o.payment_method === "kaspi" ? "переводом на Kaspi" : "на месте"} · заказ от ${esc(fmtWhen(o.created_at))}</small></span>
-    ${waiting ? `<button type="button" class="btn sm" data-cab-order-paid="${esc(o.number)}">${ic("check")} Отметить оплату</button>` : ""}</div>`;
+    ${o.can_mark_paid ? `<button type="button" class="btn sm" data-cab-order-paid="${esc(o.number)}">${ic("check")} Отметить оплату</button>`
+      : waiting && o.payment_method === "kaspi" ? `<small class="cab-order-note">Перевод на Kaspi сверяет администратор Pople</small>` : ""}</div>`;
 }
 async function loadCabinetOrders() {
   const box = $("cab-orders"), csvBtn = document.querySelector("[data-cab-orders-csv]");
   try {
-    const {orders} = await api("/api/organizer/orders" + cabinetQuery());
+    const {orders, demo_limited: demoLimited} = await api("/api/organizer/orders" + cabinetQuery());
     const waiting = orders.filter(o => o.status === "new").length;
     $("cab-orders-title").innerHTML = `Заказы на билеты${waiting ? ` <span class="count" title="Ждут оплаты">${waiting}</span>` : ""}`;
     csvBtn.hidden = !orders.length;
-    box.innerHTML = orders.length ? `<div class="card">${orders.map(cabinetOrderRow).join("")}</div>`
+    box.innerHTML = orders.length ? `${demoLimited ? `<p class="muted small cab-demo-note">Это демо-кабинет с общим паролем: телефоны покупателей скрыты, а оплату отмечает администратор Pople. В кабинете настоящего организатора телефоны видны целиком и есть кнопка «Отметить оплату».</p>` : ""}<div class="card">${orders.map(cabinetOrderRow).join("")}</div>`
       : `<div class="empty">Заказов пока нет. Они появятся здесь, когда кто-то купит билет на платное событие клуба.</div>`;
   } catch (err) {
     csvBtn.hidden = true;

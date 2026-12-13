@@ -23,9 +23,6 @@
   {"id": "qaradajasa", "logo": "img/clubs/qaradajasa.webp", "name": "Qara da Jasa", "emoji": "", "instagram": "qara.da.jasa.almau", "category": "Творчество", "colors": ["#f4f4f4", "#262626"],
    "description": "Рисование и фотография: мастер-классы, творческие встречи и приглашённые художники.",
    "activities": ["Скетч-разминки", "Зины и коллажи", "Арт-кино"]},
-  {"id": "qadam", "name": "Qadam", "emoji": "", "instagram": null, "category": "Сообщество", "colors": ["#d4ff3a", "#1f2a05"],
-   "description": "Студенческое сообщество AlmaU. Описание клуба уточняется: напишите нам, и мы добавим подробности.",
-   "activities": []},
   {"id": "mafia", "partner": true, "page": "#mafia", "cta": "Записаться на игру · пт 18:30", "logo": "img/clubs/mafia.webp", "name": "Mafia AlmaU", "emoji": "", "instagram": "mafia.almau", "category": "Игры", "colors": ["#c21e3a", "#1c0309"], "wide": true,
    "description": "Город засыпает, просыпается мафия. Каждую пятницу в 18:30 — мафия, бункер и D&D в формате антикафе, плюс турниры.",
    "activities": ["Мафия", "Бункер", "D&D", "Tokyo Drift", "Пятница 13-е"]}

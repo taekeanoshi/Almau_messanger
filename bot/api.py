@@ -12,7 +12,7 @@ from aiohttp import web
 
 from bot.academics import register_routes as register_academics_routes
 from bot.admin import register_routes as register_admin_routes
-from bot.clubs import clean_src, event_link, notify, notify_club_about_lead, promoted_notice, setup_clubs, when
+from bot.clubs import clean_src, event_link, notify, notify_club_about_lead, place, promoted_notice, setup_clubs, when
 from bot.content import Content
 from bot.db import Database
 from bot.hikes import TZ
@@ -246,7 +246,7 @@ async def post_hike_signup(request: web.Request) -> web.Response:
         raise web.HTTPConflict(reason="signup is closed")
     signup = db.hikes.signup_of(hike.id, _hike_key(user_id))
     if result == "going":
-        notify(db, user_id, f"Вы записаны на «{hike.title}» — {when(hike)}, место: {hike.meeting_point or 'уточняется'}.",
+        notify(db, user_id, f"Вы записаны на «{hike.title}» — {when(hike)}{place(hike)}.",
                event_link(hike), email_subject=f"Вы записаны: {hike.title}")
     elif result == "waitlist":
         notify(db, user_id, f"Мест на «{hike.title}» нет — вы в листе ожидания. Сообщим, если место освободится.",

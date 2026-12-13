@@ -12,6 +12,8 @@ const ic = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use h
 // Оценка звёздами: закрашенные и контурные иконки из спрайта (rating — целое 0..5)
 const stars = rating => ic("star-full").repeat(rating) + ic("star").repeat(5 - rating);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+// Место события показываем, только когда оно указано: пустое поле и старая пометка «Уточняется…» не выводятся.
+const hasPlace = place => !!String(place || "").trim() && !/уточняется/i.test(place);
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch {} },
@@ -406,7 +408,13 @@ function trackView() {
   const key = new Date().toDateString();
   if (lastTracked === key) return;
   lastTracked = key;
-  fetch(API + "/api/track", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}).catch(() => {});
+  // Случайная метка браузера (не cookie, не связана с аккаунтом): по ней сервер считает уникальных посетителей за день.
+  let v = store.get("visitor");
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(v || "")) {
+    v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    store.set("visitor", v);
+  }
+  fetch(API + "/api/track", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({v})}).catch(() => {});
 }
 function route() {
   if (location.hash.length > 1 && /^#[a-z]/.test(location.hash)) {   // старые ссылки /#events → /events

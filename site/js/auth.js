@@ -50,6 +50,7 @@ async function verifyCode(email, code, status) {
     return true;
   } catch (err) {
     status.textContent = explain(err, "Неверный или устаревший код.", {
+      401: "Неверный или устаревший код. Проверьте цифры или запросите новый.",
       403: err.reason === "banned" ? "Аккаунт заблокирован." : "Слишком много неверных попыток — запросите новый код.",
     });
     return false;

@@ -3,7 +3,8 @@
 В отличие от демо-студентов из demo_people.py под этими двумя можно войти — чтобы на
 показе пройти путь студента и организатора. Пароль по умолчанию задан здесь (репозиторий
 публичный, поэтому считайте его общеизвестным); свой пароль — переменная DEMO_LOGIN_PASSWORD.
-Отключить вход совсем — DEMO_LOGIN=0. Оба аккаунта помечены is_demo: в публичную статистику
+Пока свой пароль не задан, демо-организатор видит телефоны покупателей скрытыми и не может отметить
+оплату заказа (см. demo_limited в bot/shop.py). Отключить вход совсем — DEMO_LOGIN=0. Оба аккаунта помечены is_demo: в публичную статистику
 не входят и удаляются вместе с остальными демо-данными. Организатор управляет только
 клубом Summit Seekers.
 
@@ -59,6 +60,11 @@ def _ensure_rolling(db: Database, hike_id: str, start: datetime, **fields) -> No
         with db.conn:
             db.conn.execute("UPDATE hikes SET start_at = ?, status = 'open' WHERE id = ?", (start.strftime(fmt), hike_id))
             db.conn.execute("DELETE FROM hike_signups WHERE hike_id = ? AND src != 'demo'", (hike_id,))
+            # Билет на прошедшую дату отвязываем от события: заказы остаются в кабинете клуба под своим номером,
+            # но не занимают места на новой дате. Витрина заведёт для новой даты свежий товар ticket-<id>.
+            if db.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'").fetchone():
+                db.conn.execute("UPDATE products SET slug = slug || '-' || ?, hike_id = NULL, active = 0 WHERE slug = ?",
+                                (hike.start_at[:10], f"ticket-{hike_id}"))
 
 
 def _sign(db: Database, hike_id: str, user_id: int, name: str, phone: str, at: datetime, attended: bool = False) -> None:

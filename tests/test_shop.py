@@ -11,7 +11,7 @@ from bot.content import Content
 from bot.db import Database
 from bot.demo_club import seed_demo_club
 from bot.demo_people import seed_demo_people
-from bot.shop import parse_price
+from bot.shop import FEEDBACK_PER_IP, parse_price
 
 
 def make():
@@ -142,6 +142,12 @@ async def _login(client, email, password):
     return {"Authorization": f"Bearer {(await resp.json())['token']}"}
 
 
+async def _organizer(client, db):
+    """Организатор Summit Seekers без ограничений демо-входа — как настоящий организатор клуба."""
+    db.conn.execute("UPDATE web_users SET is_demo = 0 WHERE email = 'summit.demo@example.com'")
+    return await _login(client, "summit.demo@example.com", "PopleClub2026")
+
+
 async def _buy(client, product_id, **extra):
     resp = await client.post("/api/shop/orders", json=order_body(product_id, **extra))
     assert resp.status == 201, await resp.text()
@@ -163,7 +169,7 @@ def test_organizer_sees_only_own_club_ticket_orders():
         client, db = make()
         async with client:
             numbers, summit = await _club_shop(client)
-            org = await _login(client, "summit.demo@example.com", "PopleClub2026")
+            org = await _organizer(client, db)
             resp = await client.get("/api/organizer/orders", headers=org)
             assert resp.status == 200, await resp.text()
             orders = (await resp.json())["orders"]
@@ -195,7 +201,7 @@ def test_organizer_marks_payment_only_for_own_club():
         client, db = make()
         async with client:
             numbers, _ = await _club_shop(client)
-            org = await _login(client, "summit.demo@example.com", "PopleClub2026")
+            org = await _organizer(client, db)
 
             # чужой заказ и заказ тарифа отметить нельзя, статус не меняется
             for foreign in (numbers["remus"], numbers["plan"], "P-0000-0000"):
@@ -240,14 +246,14 @@ def test_organizer_orders_closed_for_student_and_guest():
 
 def test_organizer_orders_csv_opens_in_excel_and_escapes_formulas():
     async def go():
-        client, _ = make()
+        client, db = make()
         async with client:
             cat = await (await client.get("/api/shop/catalog")).json()
             summit = next(t for t in cat["tickets"] if t["event"]["club"] == "summit")
             first = await _buy(client, summit["id"])
             evil = await _buy(client, summit["id"], qty=1, name='=HYPERLINK("http://evil.example";"клик")',
                               phone="8 701 555 12 34")
-            org = await _login(client, "summit.demo@example.com", "PopleClub2026")
+            org = await _organizer(client, db)
             resp = await client.get("/api/organizer/orders?format=csv", headers=org)
             assert resp.status == 200 and resp.content_type == "text/csv"
             assert "attachment" in resp.headers["Content-Disposition"] and "zakazy-summit.csv" in resp.headers["Content-Disposition"]
@@ -261,7 +267,9 @@ def test_organizer_orders_csv_opens_in_excel_and_escapes_formulas():
             assert good[2] == summit["event"]["title"] and good[3] == "Айжан Нурланова" and good[5] == "2"
             assert good[6] == str(summit["price_kzt"] * 2) and good[7] == "на месте" and good[8] == "новый"
             # ни одна ячейка не начинается с символа формулы
-            assert by_number[evil][3].startswith("'=HYPERLINK") and good[4] == "'+7 701 555 12 34"
+            # телефон — без «+» и без апострофа; набранный через 8 сохранён как +7
+            assert by_number[evil][3].startswith("'=HYPERLINK") and good[4] == "7 701 555 12 34"
+            assert by_number[evil][4] == "7 701 555 12 34"
             assert not any(cell[:1] in ("=", "+", "-", "@") for r in rows for cell in r)
     run(go())
 
@@ -313,7 +321,7 @@ def test_metrics_period_signups_and_conversion():
             # два заказа, один оплачен
             cat = await (await client.get("/api/shop/catalog")).json()
             ticket = cat["tickets"][0]
-            first, second = await _buy(client, ticket["id"]), await _buy(client, ticket["id"])
+            first, second = await _buy(client, ticket["id"]), await _buy(client, ticket["id"], phone="+7 702 555 12 34")
             await client.post("/api/admin/orders/status", headers=admin, json={"number": first, "status": "paid"})
             # оценка сегодня и старая оценка, которая в неделю не попадает
             shop.add_feedback(kind="student", rating=4)
@@ -412,10 +420,149 @@ def test_student_feedback_shares_rate_limit_with_other_feedback():
     async def go():
         client, _ = make()
         async with client:
-            statuses = [(await client.post("/api/shop/feedback", json={"kind": "student", "rating": 5})).status for _ in range(21)]
-            assert statuses == [201] * 20 + [429]
+            statuses = [(await client.post("/api/shop/feedback", json={"kind": "student", "rating": 5})).status for _ in range(FEEDBACK_PER_IP[0] + 1)]
+            assert statuses == [201] * FEEDBACK_PER_IP[0] + [429]
             # лимит общий с формой контактов: с этого адреса больше не принимаем ничего
             resp = await client.post("/api/shop/feedback", json={"name": "Дана", "contact": "@dana", "message": "Привет, команда",
                                                                  "consent": True})
             assert resp.status == 429
+    run(go())
+
+
+# ---------- находки ревью перед экзаменом ----------
+
+def test_demo_organizer_sees_masked_phones_and_cannot_mark_payment(monkeypatch):
+    """Пароль демо-организатора лежит в открытом репозитории: под ним не видны телефоны и нельзя отметить оплату."""
+    monkeypatch.delenv("DEMO_LOGIN_PASSWORD", raising=False)
+
+    async def go():
+        client, db = make()
+        async with client:
+            numbers, _ = await _club_shop(client)
+            demo = await _login(client, "summit.demo@example.com", "PopleClub2026")
+            body = await (await client.get("/api/organizer/orders", headers=demo)).json()
+            o = body["orders"][0]
+            assert body["demo_limited"] is True and o["phone"] == "+7 701 ••• •• 34" and o["can_mark_paid"] is False
+            csv_text = await (await client.get("/api/organizer/orders?format=csv", headers=demo)).text()
+            assert "555" not in csv_text and "7 701 ••• •• 34" in csv_text
+            mails = db.conn.execute("SELECT COUNT(*) FROM email_outbox").fetchone()[0]
+            assert (await client.post(f"/api/organizer/orders/{numbers['summit']}/paid", headers=demo)).status == 403
+            assert db.conn.execute("SELECT status FROM orders WHERE number = ?", (numbers["summit"],)).fetchone()[0] == "new"
+            assert db.conn.execute("SELECT COUNT(*) FROM email_outbox").fetchone()[0] == mails
+
+            # свой пароль на сервере (DEMO_LOGIN_PASSWORD) снимает ограничение
+            monkeypatch.setenv("DEMO_LOGIN_PASSWORD", "own-secret")
+            body = await (await client.get("/api/organizer/orders", headers=demo)).json()
+            assert body["demo_limited"] is False and body["orders"][0]["phone"] == "+7 701 555 12 34"
+            assert body["orders"][0]["can_mark_paid"] is True
+            assert (await client.post(f"/api/organizer/orders/{numbers['summit']}/paid", headers=demo)).status == 200
+    run(go())
+
+
+def test_organizer_cannot_confirm_kaspi_transfer(monkeypatch):
+    """Перевод на Kaspi идёт на счёт платформы: его подтверждает админ, а не организатор клуба."""
+    monkeypatch.setenv("KASPI_PHONE", "+7 700 000 00 00")
+
+    async def go():
+        client, db = make()
+        async with client:
+            cat = await (await client.get("/api/shop/catalog")).json()
+            summit = next(t for t in cat["tickets"] if t["event"]["club"] == "summit")
+            number = await _buy(client, summit["id"], payment_method="kaspi")
+            org = await _organizer(client, db)
+            o = (await (await client.get("/api/organizer/orders", headers=org)).json())["orders"][0]
+            assert o["payment_method"] == "kaspi" and o["can_mark_paid"] is False
+            assert (await client.post(f"/api/organizer/orders/{number}/paid", headers=org)).status == 409
+            assert db.conn.execute("SELECT status FROM orders WHERE number = ?", (number,)).fetchone()[0] == "new"
+            admin = await _as_admin(client, db)
+            resp = await client.post("/api/admin/orders/status", headers=admin, json={"number": number, "status": "paid"})
+            assert resp.status == 200 and (await resp.json())["order"]["status"] == "paid"
+    run(go())
+
+
+def test_conversion_never_exceeds_100_and_counts_buyers():
+    async def go():
+        client, db = make()
+        async with client:
+            admin = await _as_admin(client, db)
+            ticket = (await (await client.get("/api/shop/catalog")).json())["tickets"][0]
+            client.app["shop"].track("one")
+            numbers = [await _buy(client, ticket["id"], qty=1) for _ in range(3)]          # один покупатель, три заказа
+            other = await _buy(client, ticket["id"], qty=1, phone="+7 702 000 00 01")      # второй покупатель без посещения
+            for number in (numbers[0], other):
+                await client.post("/api/admin/orders/status", headers=admin, json={"number": number, "status": "paid"})
+            m = await (await client.get("/api/admin/metrics?days=7", headers=admin)).json()
+            assert m["visitors"] == 1 and m["orders"] == 4 and m["buyers"] == 2 and m["paid_orders"] == 2
+            assert m["conversion_pct"] == 100.0 and m["visit_paid_pct"] == 100.0 and m["paid_conversion_pct"] == 50.0
+    run(go())
+
+
+def test_track_counts_browsers_not_addresses():
+    async def go():
+        client, db = make()
+        async with client:
+            count = lambda: db.conn.execute("SELECT COUNT(*) FROM page_views").fetchone()[0]
+            headers = {"X-Forwarded-For": "203.0.113.7", "User-Agent": "Same/1.0"}
+            for vid in ("a" * 22, "b" * 22, "a" * 22):          # два браузера за одним адресом, один зашёл дважды
+                assert (await client.post("/api/track", json={"v": vid}, headers=headers)).status == 200
+            assert count() == 2
+            # без метки или с мусором вместо неё — как раньше, по адресу и браузеру
+            for body in ({}, {"v": "x"}, {"v": 5}):
+                assert (await client.post("/api/track", json=body, headers=headers)).status == 200
+            assert (await client.post("/api/track", data="не json", headers=headers)).status == 200
+            assert count() == 3
+    run(go())
+
+
+def test_orders_survive_broken_numbers_and_shared_wifi():
+    async def go():
+        client, _ = make()
+        async with client:
+            ticket = (await (await client.get("/api/shop/catalog")).json())["tickets"][0]
+            post = lambda path, raw: client.post(path, data=raw, headers={"Content-Type": "application/json"})
+            # Infinity и 1e400 в числовых полях — ошибка в форме, а не 500
+            resp = await post("/api/shop/feedback", '{"kind": "student", "rating": Infinity}')
+            assert resp.status == 400 and "rating" in (await resp.json())["errors"]
+            assert (await post("/api/shop/feedback", '{"kind": "student", "rating": 1e400}')).status == 400
+            assert (await post("/api/shop/orders", '{"product_id": Infinity}')).status == 404
+            resp = await post("/api/shop/orders", '{"product_id": %d, "qty": Infinity, "name": "Айжан", "phone": "+7 701 555 12 34", '
+                                                  '"payment_method": "onsite", "consent": true}' % ticket["id"])
+            assert resp.status == 400 and "qty" in (await resp.json())["errors"]
+            # аудитория за одним Wi-Fi: больше десяти попыток заказа в час с одного адреса проходят
+            for _ in range(12):
+                assert (await client.post("/api/shop/orders", json=order_body(ticket["id"], qty=0))).status == 400
+            assert (await client.post("/api/shop/orders", json=order_body(ticket["id"], qty=1))).status == 201
+    run(go())
+
+
+def test_phone_typed_with_8_is_saved_as_plus_7():
+    async def go():
+        client, db = make()
+        async with client:
+            plan = (await (await client.get("/api/shop/catalog")).json())["plans"][0]
+            for typed, saved in (("8 700 111 22 33", "+77001112233"), ("700 111 22 33", "+77001112233"),
+                                 ("+7 700 111 22 33", "+7 700 111 22 33"), ("77001112233", "+77001112233")):
+                number = await _buy(client, plan["id"], phone=typed)
+                assert db.conn.execute("SELECT phone FROM orders WHERE number = ?", (number,)).fetchone()[0] == saved
+    run(go())
+
+
+def test_rolled_demo_event_starts_ticket_sales_from_zero():
+    """Демо-событие перенесли на новую дату: заказы на прошедшую дату не занимают места и не выдаются за новые."""
+    async def go():
+        client, db = make()
+        async with client:
+            cat = await (await client.get("/api/shop/catalog")).json()
+            summit = next(t for t in cat["tickets"] if t["event"]["id"] == "summit-weekend")
+            old = await _buy(client, summit["id"], qty=3)
+            db.conn.execute("UPDATE hikes SET start_at = '2020-01-04T07:00' WHERE id = 'summit-weekend'")
+            db.conn.commit()
+            seed_demo_club(db)                                  # перезапуск сервера: дата уезжает вперёд
+            cat = await (await client.get("/api/shop/catalog")).json()
+            fresh = next(t for t in cat["tickets"] if t["event"]["id"] == "summit-weekend")
+            assert fresh["id"] != summit["id"] and fresh["left"] == fresh["event"]["capacity"] - fresh["event"]["going"]
+            org = await _organizer(client, db)
+            orders = (await (await client.get("/api/organizer/orders", headers=org)).json())["orders"]
+            assert [o["number"] for o in orders] == [old] and orders[0]["event"] is None     # заказ остался, без новой даты
+            assert orders[0]["title"] == "Билет: Поход выходного дня"
     run(go())

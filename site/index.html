@@ -128,7 +128,7 @@
 <!-- ПАРТНЁРЫ: клубы, с которыми мы сотрудничаем -->
 <div class="page" id="p-partners">
  <section>
-  <div class="head"><div><h1>Партнёры <span class="count" id="partners-count"></span></h1><p>Студенческие клубы AlmaU, которые работают с Pople: афиша, запись на мероприятия и заявки идут прямо через платформу. У каждого партнёра — своя страница.</p></div></div>
+  <div class="head"><div><div class="h1-row"><h1>Партнёры</h1><span class="count" id="partners-count" title="Клубов-партнёров" hidden></span></div><p>Студенческие клубы AlmaU, которые работают с Pople: афиша, запись на мероприятия и заявки идут прямо через платформу. У каждого партнёра — своя страница.</p></div></div>
   <div class="partner-grid" id="partners-list"><div class="empty">Загрузка…</div></div>
   <div class="cta" style="margin-top:28px"><h2>Ваш клуб хочет с нами?</h2><p>Оставьте заявку — подключим афишу, запись и страницу клуба.</p><a class="btn" href="/" data-scroll="lead-form">Стать партнёром</a></div>
  </section>
@@ -160,7 +160,7 @@
 
  <section id="summit-hikes">
   <div class="head"><div><h2>Ближайшие походы</h2><p>Записывайся прямо здесь: имя и телефон берутся из твоего аккаунта, организатор увидит их в списке. Если мест нет — попадёшь в лист ожидания.</p></div></div>
-  <div class="grid" id="hikes" aria-live="polite"></div>
+  <div class="grid reserve" id="hikes" aria-live="polite"></div>
  </section>
 
  <section>
@@ -460,7 +460,7 @@
   <div id="cab-signups" style="margin-top:16px"></div>
  </section>
  <section id="cab-orders-sect">
-  <div class="head"><div><h2 id="cab-orders-title">Заказы на билеты</h2><p>Кто оформил билет на события клуба. Когда оплата прошла, нажмите «Отметить оплату» — покупателю придёт письмо с подтверждением.</p></div>
+  <div class="head"><div><h2 id="cab-orders-title">Заказы на билеты</h2><p>Кто оформил билет на события клуба. Оплату на месте отмечаете вы: нажмите «Отметить оплату», и покупателю придёт письмо с подтверждением. Переводы на Kaspi сверяет администратор Pople.</p></div>
    <button type="button" class="btn ghost sm" data-cab-orders-csv hidden><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Скачать CSV</button></div>
   <div id="cab-orders"><div class="empty">Загрузка…</div></div>
  </section>
@@ -816,7 +816,7 @@
     <button class="btn big" type="submit" id="checkout-submit">Оформить заказ</button>
     <p class="lead-status" id="checkout-status" aria-live="polite"></p>
    </form>
-   <aside class="checkout-summary" id="checkout-summary"><div class="empty">Загрузка…</div></aside>
+   <aside class="checkout-summary" id="checkout-summary"><div class="empty loading">Загрузка…</div></aside>
   </div>
  </section>
 </div>
@@ -834,7 +834,7 @@
    <div><b>5</b><span>клубов-партнёров</span></div>
    <div><b>20 000 ₸</b><span>первая выручка, ноябрь 2026</span></div>
    <div><b>229</b><span>дисциплин в расписании</span></div>
-   <div><b>124</b><span>автотеста проверяют каждое обновление</span></div>
+   <div><b>140+</b><span>автотестов проверяют каждое обновление</span></div>
   </div>
   <h2>Команда</h2>
   <ul class="team">

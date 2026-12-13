@@ -178,7 +178,8 @@ function metricsView(m) {
     [money(m.revenue_kzt), "выручка"], [money(m.avg_check_kzt), "средний чек"],
     [m.rating_avg == null ? "—" : String(m.rating_avg).replace(".", ",") + " из 5", "средняя оценка"], [m.rating_count, "отзывов с оценкой"]];
   const top = Math.max(1, m.visitors, m.orders, m.paid_orders);
-  const steps = [["Посетители", m.visitors, ""], ["Заказы", m.orders, `${pctText(m.conversion_pct)} посетителей`],
+  const buyers = `${m.buyers} ${m.buyers % 10 === 1 && m.buyers % 100 !== 11 ? "покупатель" : m.buyers % 10 >= 2 && m.buyers % 10 <= 4 && (m.buyers % 100 < 12 || m.buyers % 100 > 14) ? "покупателя" : "покупателей"}`;
+  const steps = [["Посетители", m.visitors, ""], ["Заказы", m.orders, `${buyers} — ${pctText(m.conversion_pct)} посетителей`],
     ["Оплачено", m.paid_orders, `${pctText(m.paid_conversion_pct)} заказов`]];
   return `<p class="muted small metrics-period">Период: ${periodText(m)}, ${m.days} дн. Регистрации — без демо-аккаунтов.</p>
     <div class="tiles">${tiles.map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("")}</div>
@@ -189,7 +190,7 @@ function metricsView(m) {
       <p class="muted small">От посещения до оплаты доходит ${pctText(m.visit_paid_pct)} посетителей.${m.visitors ? "" : " Посещений за период нет, поэтому проценты равны нулю."}</p></div>
     <div class="card"><h3>Посетители по дням <span class="muted small">точка — был заказ</span></h3>
       <div class="metrics-chart">${metricsChart(m)}</div>
-      <p class="muted small">Заказы за всё время по статусам: ${ORDER_STATUSES.map(([k, l]) => `${l.toLowerCase()} — ${m.status_counts[k]}`).join(", ")}. Посетитель — уникальный браузер за день, без IP и cookie.</p></div>`;
+      <p class="muted small">Заказы за всё время по статусам: ${ORDER_STATUSES.map(([k, l]) => `${l.toLowerCase()} — ${m.status_counts[k]}`).join(", ")}. Посетитель — уникальный браузер за день: случайная метка в самом браузере, без cookie. Доля от посетителей считается по покупателям (один человек с тремя заказами — один покупатель) и не бывает больше 100%.</p></div>`;
 }
 async function loadAdminMetrics() {
   const box = $("admin-metrics"), run = ++adminMetricsRun;
@@ -232,6 +233,7 @@ const ADMIN_TABS = {orders: renderAdminOrders, metrics: renderAdminMetrics, feed
 function showAdminTab(tab) {
   adminTab = tab in ADMIN_TABS ? tab : "orders";
   document.querySelectorAll("[data-admin-tab]").forEach(b => b.classList.toggle("on", b.dataset.adminTab === adminTab));
+  $("admin-tiles").hidden = adminTab === "metrics";   // у метрик свои плитки за период — общую сводку не дублируем
   ADMIN_TABS[adminTab]();
 }
 

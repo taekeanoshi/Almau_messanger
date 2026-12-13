@@ -111,6 +111,7 @@ async function renderTickets() {
     const ids = [...new Set(tickets.map(t => t.event?.club).filter(Boolean))];
     $("tickets-filter").innerHTML = ids.length > 1 ? [`<button type="button" data-tf="all" class="${ticketsFilter === "all" ? "on" : ""}">Все</button>`,
       ...ids.map(id => `<button type="button" data-tf="${esc(id)}" class="${ticketsFilter === id ? "on" : ""}">${esc(clubs[id]?.name || id)}</button>`)].join("") : "";
+    $("tickets-filter").hidden = ids.length <= 1;   // пустой фильтр не держит место на странице
     const list = tickets.filter(t => ticketsFilter === "all" || t.event?.club === ticketsFilter);
     box.innerHTML = list.length ? list.map(t => ticketCard(t, clubs)).join("")
       : `<div class="empty">Сейчас нет событий с продажей билетов. Бесплатные встречи — в <a href="/events">афише</a>.</div>`;
@@ -148,7 +149,7 @@ async function enterCheckout() {
   const form = $("checkout-form");
   showFieldErrors(form);
   $("checkout-status").textContent = "";
-  $("checkout-summary").innerHTML = `<div class="empty">Загрузка…</div>`;
+  $("checkout-summary").innerHTML = `<div class="empty loading">Загрузка…</div>`;
   if (catalogCache) $("pay-kaspi-option").hidden = !catalogCache.payment.kaspi;   // способ, которого нет, не мелькает до ответа сервера
   try {
     const data = await api(`/api/shop/products/${encodeURIComponent(routeArgs[0] || "")}`, {auth: false});
@@ -261,7 +262,8 @@ function orderView(o, token) {
           <label>Комментарий<textarea name="message" maxlength="1000" placeholder="Что понравилось, что улучшить"></textarea></label>
           <button class="btn" type="submit">Отправить оценку</button></form>`)
     : "";
-  return `<a class="link-back" href="/tickets">${ic("arrow-left")} Билеты</a>
+  const isPlan = o.items.length > 0 && o.items.every(i => i.kind === "plan");
+  return `<a class="link-back" href="${isPlan ? "/pricing" : "/tickets"}">${ic("arrow-left")} ${isPlan ? "Тарифы" : "Билеты"}</a>
     <h1>Заказ ${esc(o.number)}</h1>
     <div class="order-link">
       <p class="muted">${o.email ? `Ссылку на заказ отправили на ${esc(o.email)}. Сохраните её, чтобы вернуться к заказу.` : "Сохраните ссылку на эту страницу: по ней заказ открывается без входа."}</p>

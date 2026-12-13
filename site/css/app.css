@@ -800,3 +800,22 @@ body.nav-moved .page.on{animation:mv-page .32s var(--e-out) backwards}
 @media (prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important}
 }
+
+/* --- Правки перед экзаменом: место под содержимое, которое приходит с сервера (страница не прыгает при загрузке) --- */
+#club-events.reserve:empty{min-height:70vh}
+@media(max-width:900px){
+ .checkout-summary .empty.loading{min-height:290px;display:flex;align-items:center;justify-content:center}
+ #tickets-filter:empty{min-height:82px}
+}
+/* Заголовок со счётчиком рядом: цифра не входит в текст h1 */
+.h1-row{display:flex;align-items:center;gap:4px}
+/* Клуб без логотипа: кружок с первой буквой названия */
+.tile .badge-letter{display:flex;align-items:center;justify-content:center;background:var(--panel2);border-color:var(--line);
+ color:var(--acc);font:700 32px/1 Literata,Georgia,serif}
+.ev .badge-letter{font-size:24px}
+/* Кабинет организатора: пояснения к заказам */
+#cab-orders .roster-row .cab-order-note{max-width:220px;text-align:right}
+.cab-demo-note{margin:0 0 12px;max-width:60em}
+/* Админка, пользователи на телефоне: роль и кнопка переносятся, строка не шире экрана */
+@media(max-width:560px){.urow{grid-template-columns:minmax(0,1fr)}.urow>*{min-width:0}.urow select,.urow .btn{width:100%}.urow span,.urow b{overflow-wrap:anywhere}}
+@media(max-width:560px){#cab-orders .roster-row .cab-order-note{max-width:none;text-align:left}}
