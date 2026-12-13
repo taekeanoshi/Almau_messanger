@@ -42,11 +42,45 @@ function plural(n, one, few, many) {
   return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
 }
 
+// Тексты про оплату. В index.html стоит вариант «Kaspi включён» (запасной для первого показа);
+// если сервер отдал payment.kaspi = null, меняем их на честные: только оплата на месте или по счёту.
+// Формулировки подобраны так, чтобы строк не становилось больше; если их стало меньше, блок держит прежнюю
+// высоту (min-height) до смены ширины окна — вёрстка под ним не прыгает.
+const PAY_NO_KASPI = {
+  "hero-lede": "на месте, при входе на событие",
+  "hero-fact": "<b>На месте</b><span>оплата при входе</span>",
+  "faq-home": "На месте при входе на событие: наличными или Kaspi QR. Назовите номер заказа — он есть на странице заказа. Организатор отметит оплату, и заказ получит статус «оплачен».",
+  "faq-pay": "На месте при входе на событие: наличными или Kaspi QR. Назовите номер заказа — он есть на странице заказа. Организатор отметит оплату, заказ получит статус «оплачен», вам придёт письмо. Тариф для клуба оплачивается по счёту: позвоним в течение дня и выставим его.",
+  "faq-refund": "",
+  "plan-pay": "По счёту: позвоним вам в течение дня и выставим счёт.",
+};
+function applyPaymentTexts(payment) {
+  const noKaspi = !payment || !payment.kaspi;
+  document.querySelectorAll("[data-pay]").forEach(el => {
+    if (el.payDefault === undefined) el.payDefault = el.innerHTML;
+    const html = noKaspi && el.dataset.pay in PAY_NO_KASPI ? PAY_NO_KASPI[el.dataset.pay] : el.payDefault;
+    if (el.innerHTML === html) return;
+    const box = el.closest("p, ul"), before = box.getBoundingClientRect().height;   // 0, если страница сейчас скрыта
+    el.innerHTML = html;
+    if (before && box.getBoundingClientRect().height < before) { box.style.minHeight = before + "px"; box.dataset.payHold = ""; }
+  });
+}
+let payHoldWidth = window.innerWidth;
+function releasePaymentHolds() {
+  if (window.innerWidth === payHoldWidth) return;   // адресная строка на телефоне меняет только высоту
+  payHoldWidth = window.innerWidth;
+  document.querySelectorAll("[data-pay-hold]").forEach(box => { box.style.minHeight = ""; delete box.dataset.payHold; });
+}
 let catalogCache = null;
 async function loadCatalog(force = false) {
-  if (!catalogCache || force) catalogCache = await api("/api/shop/catalog", {auth: false});
+  if (!catalogCache || force) {
+    catalogCache = await api("/api/shop/catalog", {auth: false});
+    applyPaymentTexts(catalogCache.payment);
+  }
   return catalogCache;
 }
+// Страницы со статичным текстом про оплату (/pricing, /faq): каталог берём из кеша, запрос — только если его ещё не было.
+const syncPaymentTexts = () => { loadCatalog().catch(() => {}); };
 
 // ---------- главная: билет в первом экране и ближайшие события ----------
 async function renderHomeTickets() {
@@ -115,9 +149,11 @@ async function enterCheckout() {
   showFieldErrors(form);
   $("checkout-status").textContent = "";
   $("checkout-summary").innerHTML = `<div class="empty">Загрузка…</div>`;
+  if (catalogCache) $("pay-kaspi-option").hidden = !catalogCache.payment.kaspi;   // способ, которого нет, не мелькает до ответа сервера
   try {
     const data = await api(`/api/shop/products/${encodeURIComponent(routeArgs[0] || "")}`, {auth: false});
     checkoutProduct = data.product; checkoutPayment = data.payment;
+    applyPaymentTexts(checkoutPayment);
   } catch {
     $("checkout-summary").innerHTML = `<div class="empty">Такого товара нет или продажа закончилась. <a href="/tickets">Все билеты</a></div>`;
     $("checkout-submit").disabled = true;
@@ -227,7 +263,10 @@ function orderView(o, token) {
     : "";
   return `<a class="link-back" href="/tickets">${ic("arrow-left")} Билеты</a>
     <h1>Заказ ${esc(o.number)}</h1>
-    <p class="muted">Ссылка на эту страницу пришла ${o.email ? "на " + esc(o.email) : "бы на почту, если бы вы её указали"} — сохраните её, чтобы вернуться к заказу.</p>
+    <div class="order-link">
+      <p class="muted">${o.email ? `Ссылку на заказ отправили на ${esc(o.email)}. Сохраните её, чтобы вернуться к заказу.` : "Сохраните ссылку на эту страницу: по ней заказ открывается без входа."}</p>
+      <button type="button" class="btn ghost sm" data-order-copy>${ic("link")}<span aria-live="polite">Скопировать ссылку на заказ</span></button>
+    </div>
     ${timeline}
     <div class="order-grid">
       <div class="stack">${pay}${ticket}${survey}</div>
@@ -242,6 +281,37 @@ function orderView(o, token) {
     </div>`;
 }
 let currentOrder = null;
+// Ссылка на заказ с токеном: открывается без входа на любом устройстве. Обычно это и есть адрес страницы,
+// но если заказ открыт по сохранённому в браузере токену, в адресе его нет — собираем ссылку заново.
+function orderLink() {
+  if (!currentOrder) return location.href;
+  return `${location.origin}/order/${encodeURIComponent(currentOrder.number)}?t=${encodeURIComponent(currentOrder.token)}`;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement("textarea");   // запасной путь: старые браузеры и страницы без HTTPS
+  const active = document.activeElement;
+  ta.value = text; ta.setAttribute("readonly", ""); ta.className = "copy-buffer";
+  document.body.append(ta);
+  ta.focus({preventScroll: true}); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  active?.focus?.({preventScroll: true});
+  return ok;
+}
+async function copyOrderLink(btn) {
+  const label = btn.querySelector("span");
+  if (!await copyText(orderLink())) { toast("Не получилось скопировать. Скопируйте адрес из строки браузера.", "error"); return; }
+  btn.style.minWidth = btn.offsetWidth + "px";   // подпись короче — кнопка не должна сжиматься
+  btn.querySelector("use").setAttribute("href", "#i-check");
+  label.textContent = "Ссылка скопирована";
+  clearTimeout(btn.copyTimer);
+  btn.copyTimer = setTimeout(() => {
+    label.textContent = "Скопировать ссылку на заказ";
+    btn.querySelector("use").setAttribute("href", "#i-link");
+  }, 2200);
+}
 async function enterOrder() {
   const box = $("order-box"), number = routeArgs[0] || "";
   const token = orderToken(number);
@@ -251,6 +321,7 @@ async function enterOrder() {
     const {order} = await api(`/api/shop/orders/${encodeURIComponent(number)}?t=${encodeURIComponent(token)}`, {auth: false});
     currentOrder = {number, token};
     box.innerHTML = orderView(order, token);
+    applyPaymentTexts(order.payment);
     if (order.status === "paid" || order.status === "done") goal("payment_success");
   } catch (err) {
     box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить заказ.", {404: "Заказ не найден. Проверьте ссылку из письма."}))}</div>`;
@@ -318,23 +389,26 @@ async function submitContact(e) {
 
 function initShop() {
   definePage("tickets", {enter: renderTickets});
-  definePage("pricing");   // карточки тарифов статичны в index.html (цены — bot/shop.py PLANS)
+  definePage("pricing", {enter: syncPaymentTexts});   // карточки тарифов статичны в index.html (цены — bot/shop.py PLANS)
   definePage("checkout", {enter: enterCheckout});
   definePage("order", {enter: enterOrder});
   definePage("about");
   definePage("contacts", {enter: renderContacts});
-  definePage("faq");
+  definePage("faq", {enter: syncPaymentTexts});
   definePage("offer");
   definePage("refund");
   definePage("notfound");
   $("checkout-form").addEventListener("submit", submitCheckout);
   $("checkout-form").addEventListener("input", e => { if (e.target.name === "qty" && checkoutProduct) renderCheckoutSummary(); });
   $("contact-form").addEventListener("submit", submitContact);
+  window.addEventListener("resize", releasePaymentHolds);
   document.addEventListener("click", e => {
     const tf = e.target.closest("[data-tf]");
     if (tf) { ticketsFilter = tf.dataset.tf; renderTickets(); }
     const act = e.target.closest("[data-order-act]");
     if (act) orderAction(act.dataset.orderAct);
+    const copy = e.target.closest("[data-order-copy]");
+    if (copy) copyOrderLink(copy);
   });
   document.addEventListener("submit", e => { if (e.target.id === "survey-form") { e.preventDefault(); submitSurvey(e.target); } });
 }

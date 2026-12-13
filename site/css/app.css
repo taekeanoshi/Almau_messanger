@@ -617,6 +617,9 @@ body:not(.authed) #nav-menu-btn{display:none}
 
 /* оформление и заказ */
 .checkout h1,.order-page h1{font-size:clamp(28px,4vw,42px);margin:0 0 24px}
+.order-link{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:0 0 24px}
+.order-link p{margin:0;max-width:34em}
+.copy-buffer{position:fixed;top:0;left:-10000px;width:1px;height:1px;opacity:0}
 .checkout-grid,.order-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
 .checkout-summary,.order-grid aside{position:sticky;top:88px}
 .summary h2{font-size:22px;margin-bottom:12px}
