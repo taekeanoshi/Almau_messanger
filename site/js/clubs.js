@@ -239,10 +239,50 @@ async function loadCabinetLeads() {
   } catch { $("cab-leads-sect").hidden = true; }
 }
 
+// Заказы на билеты событий клуба: кто купил, сколько, как платит. Неоплаченные можно отметить оплаченными.
+const CAB_ORDER_PILL = {new: "warn", paid: "acc", done: "ok", cancelled: "bad"};
+function cabinetOrderRow(o) {
+  const waiting = o.status === "new";
+  return `<div class="roster-row" data-order="${esc(o.number)}"><span class="grow">
+      <b>${esc(o.name)}</b> <span class="pill ${CAB_ORDER_PILL[o.status] || ""}">${esc(o.status_name)}</span>
+      ${waiting && o.client_paid ? `<span class="pill ok">покупатель отметил перевод</span>` : ""}
+      <small>Заказ ${esc(o.number)} · <span class="tel">${esc(o.phone)}</span></small>
+      <small>${esc(o.title)}${o.event ? " · " + esc(fmtAt(o.event.start)) : ""}</small>
+      <small>${o.qty} ${plural(o.qty, "билет", "билета", "билетов")} · ${money(o.total_kzt)} · оплата ${o.payment_method === "kaspi" ? "переводом на Kaspi" : "на месте"} · заказ от ${esc(fmtWhen(o.created_at))}</small></span>
+    ${waiting ? `<button type="button" class="btn sm" data-cab-order-paid="${esc(o.number)}">${ic("check")} Отметить оплату</button>` : ""}</div>`;
+}
+async function loadCabinetOrders() {
+  const box = $("cab-orders"), csvBtn = document.querySelector("[data-cab-orders-csv]");
+  try {
+    const {orders} = await api("/api/organizer/orders" + cabinetQuery());
+    const waiting = orders.filter(o => o.status === "new").length;
+    $("cab-orders-title").innerHTML = `Заказы на билеты${waiting ? ` <span class="count" title="Ждут оплаты">${waiting}</span>` : ""}`;
+    csvBtn.hidden = !orders.length;
+    box.innerHTML = orders.length ? `<div class="card">${orders.map(cabinetOrderRow).join("")}</div>`
+      : `<div class="empty">Заказов пока нет. Они появятся здесь, когда кто-то купит билет на платное событие клуба.</div>`;
+  } catch (err) {
+    csvBtn.hidden = true;
+    box.innerHTML = `<div class="empty">${esc(explain(err, "Не получилось загрузить заказы. Обновите страницу."))}</div>`;
+  }
+}
+async function cabinetOrderPaid(btn) {
+  const number = btn.dataset.cabOrderPaid;
+  if (!confirm(`Отметить заказ ${number} оплаченным? Покупателю придёт письмо с подтверждением.`)) return;
+  btn.disabled = true;
+  try {
+    await api(`/api/organizer/orders/${encodeURIComponent(number)}/paid${cabinetQuery()}`, {method: "POST"});
+    toast(`Заказ ${number}: оплата отмечена.`, "ok");
+  } catch (err) {
+    fail(err, "Не получилось отметить оплату.", {404: "Такого заказа у клуба нет.", 409: "Заказ уже оплачен или отменён — список обновлён."});
+  }
+  loadCabinetOrders();
+}
+
 async function loadCabinet() {
   try {
     cabinet = await api("/api/organizer/overview" + cabinetQuery());
     renderCabinet();
+    loadCabinetOrders();
     loadCabinetLeads();
     if (cabinetOpenEvent) loadCabinetSignups(cabinetOpenEvent);
   } catch (err) {
@@ -323,6 +363,10 @@ async function cabinetClick(e) {
       loadCabinet();
     } catch (err) { fail(err, "Не получилось отменить событие."); }
     return;
+  }
+  if ((b = t.closest("[data-cab-order-paid]"))) return cabinetOrderPaid(b);
+  if (t.closest("[data-cab-orders-csv]")) {
+    return downloadFile("/api/organizer/orders?format=csv" + (q ? "&" + q.slice(1) : ""), `zakazy-${cabinet?.club?.id || "kluba"}.csv`);
   }
   if ((b = t.closest("[data-cab-leads-csv]"))) {
     try {

@@ -6,6 +6,8 @@ new (новый) → paid (оплачен) → done (выполнен), либо
 
 Онлайн-эквайринга пока нет (нужен ИП): покупатель переводит деньги на Kaspi по реквизитам из
 переменных окружения и нажимает «Я оплатил(а)», администратор сверяет перевод и ставит «оплачен».
+Организатор клуба видит заказы на билеты своих событий в кабинете (/api/organizer/orders), может
+отметить оплату и выгрузить список в CSV; тарифы и заказы других клубов ему не видны.
 Когда появится Kaspi Pay или CloudPayments, меняется только способ оплаты — заказы и статусы те же.
 
 Переменные окружения:
@@ -15,8 +17,10 @@ new (новый) → paid (оплачен) → done (выполнен), либо
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID — уведомления владельцу в Telegram
 """
 import asyncio
+import csv
 import hashlib
 import html
+import io
 import logging
 import os
 import re
@@ -27,6 +31,7 @@ from datetime import timedelta
 import aiohttp
 from aiohttp import web
 
+from bot.clubs import _organizer_club
 from bot.db import Database
 from bot.hikes import now as hikes_now
 from bot.ratelimit import client_ip, enforce
@@ -38,6 +43,13 @@ SITE_URL = os.getenv("SITE_URL", "https://almau-messenger.vercel.app").rstrip("/
 STATUSES = ("new", "paid", "done", "cancelled")
 STATUS_NAMES = {"new": "новый", "paid": "оплачен", "done": "выполнен", "cancelled": "отменён"}
 PAYMENT_METHODS = ("kaspi", "onsite")
+PAYMENT_NAMES = {"kaspi": "Kaspi", "onsite": "на месте"}
+# Что пишем покупателю, когда статус заказа меняют админ или организатор клуба.
+STATUS_MESSAGES = {"paid": "Оплата получена, заказ подтверждён.",
+                   "done": "Заказ выполнен. Спасибо, что выбрали Pople! "
+                           "Оцените покупку от 1 до 5 на странице заказа — это займёт 10 секунд.",
+                   "cancelled": "Заказ отменён."}
+CSV_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 MAX_QTY = 10
 ORDERS_PER_IP = (10, 60 * 60)          # не больше 10 заказов в час с одного IP
 FEEDBACK_PER_IP = (20, 60 * 60)
@@ -242,6 +254,16 @@ class Shop:
             return self.conn.execute("SELECT * FROM orders WHERE status = ? ORDER BY id DESC LIMIT ?",
                                      (status, limit)).fetchall()
         return self.conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+
+    def club_orders(self, club_id: str, number: str = "", limit: int = 500) -> list[sqlite3.Row]:
+        """Заказы на билеты событий клуба, по строке на заказ. Тарифы (kind = 'plan') сюда не попадают.
+        number — только этот заказ: так проверяется, что заказ принадлежит клубу."""
+        return self.conn.execute(
+            """SELECT o.*, SUM(i.qty) AS qty, SUM(i.qty * i.price_kzt) AS club_total_kzt,
+                      MIN(i.title) AS item_title, MIN(p.hike_id) AS hike_id
+               FROM orders o JOIN order_items i ON i.order_id = o.id JOIN products p ON p.id = i.product_id
+               WHERE p.kind = 'ticket' AND p.club_id = ? AND (? = '' OR o.number = ?)
+               GROUP BY o.id ORDER BY o.id DESC LIMIT ?""", (club_id, number, number, limit)).fetchall()
 
     # ---------- отзывы и посещения ----------
     def add_feedback(self, *, kind: str, rating: int | None = None, message: str = "", name: str = "",
@@ -568,6 +590,15 @@ async def admin_orders(request: web.Request) -> web.Response:
     return web.json_response({"orders": out})
 
 
+def change_status(db: Database, shop: Shop, number: str, status: str) -> sqlite3.Row:
+    """Меняет статус заказа и ставит письмо покупателю в очередь. Одна логика для админа и организатора клуба."""
+    order = shop.set_status(number, status)
+    if status in STATUS_MESSAGES:
+        _queue_email_to(db, order["email"], f"Заказ {number}: {STATUS_NAMES[status]} — Pople",
+                        [f"{order['name']}, {STATUS_MESSAGES[status]}", f"Сумма: {_money(order['total_kzt'])}."])
+    return order
+
+
 async def admin_set_status(request: web.Request) -> web.Response:
     _require_admin(request)
     db: Database = request.app["db"]
@@ -576,16 +607,66 @@ async def admin_set_status(request: web.Request) -> web.Response:
     number, status = _field(data, "number", 20), _field(data, "status", 12)
     if status not in STATUSES:
         raise web.HTTPBadRequest(reason="unknown status")
-    order = shop.order(number)
-    if order is None:
+    if shop.order(number) is None:
         raise web.HTTPNotFound(reason="order not found")
-    order = shop.set_status(number, status)
-    messages = {"paid": "Оплата получена, заказ подтверждён.", "done": "Заказ выполнен. Спасибо, что выбрали Pople! "
-                "Оцените покупку от 1 до 5 на странице заказа — это займёт 10 секунд.", "cancelled": "Заказ отменён."}
-    if status in messages:
-        _queue_email_to(db, order["email"], f"Заказ {number}: {STATUS_NAMES[status]} — Pople",
-                        [f"{order['name']}, {messages[status]}", f"Сумма: {_money(order['total_kzt'])}."])
+    order = change_status(db, shop, number, status)
     return web.json_response({"order": _public_order(db, shop, order)})
+
+
+# ---------- заказы клуба в кабинете организатора ----------
+
+def _club_order(db: Database, o: sqlite3.Row) -> dict:
+    """Заказ глазами организатора: только то, что нужно на входе. Почту и комментарий покупателя не отдаём."""
+    event = _hike_info(db, o["hike_id"])
+    return {
+        "number": o["number"], "name": o["name"], "phone": o["phone"], "qty": o["qty"],
+        "total_kzt": o["club_total_kzt"], "payment_method": o["payment_method"],
+        "status": o["status"], "status_name": STATUS_NAMES[o["status"]],
+        "client_paid": bool(o["client_paid_at"]), "created_at": o["created_at"],
+        "event": {"id": event["id"], "title": event["title"], "start": event["start"]} if event else None,
+        "title": event["title"] if event else o["item_title"],
+    }
+
+
+def csv_cell(value):
+    """Текст, который Excel принял бы за формулу (начинается с = + - @), получает апостроф в начале."""
+    if isinstance(value, str) and value.startswith(CSV_FORMULA_START):
+        return "'" + value
+    return value
+
+
+async def organizer_orders(request: web.Request) -> web.Response:
+    """Заказы на билеты событий клуба. ?format=csv — тот же список файлом для Excel."""
+    _, club_id = _organizer_club(request)
+    db: Database = request.app["db"]
+    shop: Shop = request.app["shop"]
+    orders = [_club_order(db, o) for o in shop.club_orders(club_id)]
+    if request.query.get("format") == "csv":
+        buf = io.StringIO()
+        writer = csv.writer(buf, delimiter=";")
+        writer.writerow(["Номер", "Дата заказа", "Событие", "Имя", "Телефон", "Количество", "Сумма, ₸", "Оплата", "Статус"])
+        for o in orders:
+            writer.writerow([csv_cell(v) for v in (
+                o["number"], o["created_at"].replace("T", " ")[:16], o["title"], o["name"], o["phone"], o["qty"],
+                o["total_kzt"], PAYMENT_NAMES.get(o["payment_method"], o["payment_method"]), o["status_name"])])
+        return web.Response(body=("\ufeff" + buf.getvalue()).encode("utf-8"), content_type="text/csv", charset="utf-8",
+                            headers={"Content-Disposition": f'attachment; filename="zakazy-{club_id}.csv"'})
+    return web.json_response({"orders": orders})
+
+
+async def organizer_order_paid(request: web.Request) -> web.Response:
+    """Организатор отмечает оплату заказа своего клуба. Чужой заказ и заказ тарифа — 404, как чужое событие."""
+    _, club_id = _organizer_club(request)
+    db: Database = request.app["db"]
+    shop: Shop = request.app["shop"]
+    number = request.match_info["number"]
+    found = shop.club_orders(club_id, number=number)
+    if not found:
+        raise web.HTTPNotFound(reason="order not found")
+    if found[0]["status"] != "new":
+        raise web.HTTPConflict(reason="order is not new")
+    change_status(db, shop, number, "paid")
+    return web.json_response({"order": _club_order(db, shop.club_orders(club_id, number=number)[0])})
 
 
 async def admin_metrics(request: web.Request) -> web.Response:
@@ -623,3 +704,5 @@ def setup_shop(app: web.Application) -> None:
     r.add_post("/api/admin/orders/status", admin_set_status)
     r.add_get("/api/admin/metrics", admin_metrics)
     r.add_get("/api/admin/feedback", admin_feedback)
+    r.add_get("/api/organizer/orders", organizer_orders)
+    r.add_post("/api/organizer/orders/{number}/paid", organizer_order_paid)
