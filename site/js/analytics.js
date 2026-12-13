@@ -9,9 +9,9 @@ if (YM_ID) {
   window.ym.l = Date.now();
   const tag = document.createElement("script");
   tag.async = true;
-  tag.src = "https://mc.yandex.ru/metrika/tag.js";
+  tag.src = "https://mc.yandex.ru/metrika/tag.js?id=" + YM_ID;
   document.head.appendChild(tag);
-  window.ym(YM_ID, "init", {clickmap: true, trackLinks: true, accurateTrackBounce: true, defer: true});
+  window.ym(YM_ID, "init", {webvisor: true, clickmap: true, trackLinks: true, accurateTrackBounce: true, referrer: document.referrer, url: location.href, defer: true});
 }
 const sentGoals = new Set();
 function goal(name) {
