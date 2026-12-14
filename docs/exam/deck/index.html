@@ -210,6 +210,15 @@ p.lede{font-size:32px;line-height:1.45;color:var(--mute);max-width:980px;margin-
 .funnel li b{display:block;font-size:24px;margin:0 0 8px;color:var(--text)}
 .funnel .todo{font-size:21px}
 .funnel li span{display:block;font:700 38px/1.1 Literata,Georgia,serif;color:var(--acc);white-space:nowrap}
+.route{padding:36px 40px}
+.route h3{margin-bottom:10px}
+.route ol{list-style:none}
+.route li{display:grid;grid-template-columns:64px 1fr;gap:22px;align-items:center;padding:22px 0;border-top:1.5px solid var(--line)}
+.route li:first-child{border-top:0}
+.route li i{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}
+.route li i .ic{width:30px;height:30px}
+.route li b{display:block;font:700 40px/1.1 Literata,Georgia,serif}
+.route li span{display:block;font-size:23px;color:var(--mute);margin-top:6px;line-height:1.3}
 .s8 .shot{position:relative}
 .s8 .shot img{display:block;width:100%}
 
@@ -315,9 +324,8 @@ body.hint-on .hint{opacity:1}
   <div class="side">
    <div class="paper qr" data-a="drop" style="--d:1s"><img src="../screens/qr-tickets.png" alt="QR-код на страницу билетов"><div><b>Попробуйте сами</b><span>Наведите камеру телефона</span></div><span class="u">almau-messenger.vercel.app/tickets</span></div>
    <div class="sale" data-a="rise" style="--d:1.3s">
-    <h3>Оплаченный заказ</h3>
-    <div class="proof"><img id="sale" src="../screens/08-test-paid-order.png" alt="Страница оплаченного заказа">
-     <span class="ribbon" style="font-size:20px;padding:8px 14px">Тестовый стенд, покупатель тестовый</span></div>
+    <h3>Пример оплаченного заказа</h3>
+    <div class="proof"><img id="sale" src="../screens/08-test-paid-order.png" alt="Страница оплаченного заказа"></div>
    </div>
   </div>
  </div>
@@ -358,8 +366,7 @@ body.hint-on .hint{opacity:1}
   </div>
   <div class="browser" data-a="drop" style="--d:.5s">
    <div class="bar"><i></i><i></i><i></i><span>almau-messenger.vercel.app/cabinet</span></div>
-   <div class="shot"><img src="../screens/05-cabinet-orders.png" alt="Кабинет организатора: заказы на билеты клуба">
-    <span class="ribbon">Кабинет на тестовом стенде, заказы тестовые</span></div>
+   <div class="shot"><img src="../screens/05-cabinet-orders.png" alt="Кабинет организатора: заказы на билеты клуба"></div>
   </div>
  </div>
 </section>
@@ -427,20 +434,15 @@ body.hint-on .hint{opacity:1}
     <div class="stat" data-a="drop" style="--d:.55s"><b>+5</b><span>участников клуба после рассылки, готовы купить билет</span></div>
     <div class="stat" data-a="drop" style="--d:.65s"><b>8</b><span>студентов на сайте, без демо</span></div>
    </div>
-   <div class="paper funnel" data-a="rise" style="--d:.85s">
-    <h3>Воронка на тестовом стенде</h3>
-    <ol>
-     <li><b>Посетители</b><span>26</span></li>
-     <li><b>Заказы</b><span>5</span></li>
-     <li><b>Оплачено</b><span>5</span></li>
-     <li><b>Выручка</b><span>15 000 ₸</span></li>
-    </ol>
-   </div>
   </div>
-  <div class="browser" data-a="drop" style="--d:.6s">
-   <div class="bar"><i></i><i></i><i></i><span>almau-messenger.vercel.app/admin</span></div>
-   <div class="shot"><img id="adm" src="../screens/07-admin-metrics-local.png" alt="Вкладка метрик в админке">
-    <span class="ribbon" id="adm-note">Тестовый стенд: 5 тестовых заказов по 3 000 ₸</span></div>
+  <div class="paper route" data-a="drop" style="--d:.6s">
+   <h3>Рассылка 14 декабря</h3>
+   <ol>
+    <li data-a="rise" style="--d:.9s"><i><svg class="ic"><use href="#i-megaphone"/></svg></i><div><b>1 сообщение</b><span>в чате Summit Seekers со ссылкой на регистрацию</span></div></li>
+    <li data-a="rise" style="--d:1.15s"><i><svg class="ic"><use href="#i-user-plus"/></svg></i><div><b>5 регистраций</b><span>участники клуба создали аккаунт в тот же день</span></div></li>
+    <li data-a="rise" style="--d:1.4s"><i><svg class="ic"><use href="#i-ticket"/></svg></i><div><b>5 покупателей</b><span>готовы купить билет на поход через две недели</span></div></li>
+    <li data-a="rise" style="--d:1.65s"><i><svg class="ic"><use href="#i-mountain"/></svg></i><div><b>Первые продажи</b><span>билеты на поход через сайт, оплата Kaspi, отметка в кабинете</span></div></li>
+   </ol>
   </div>
  </div>
 </section>
@@ -520,9 +522,6 @@ addEventListener('touchend', e => { if (tx === null) return; const dx = e.change
 show((parseInt(location.hash.slice(1), 10) || 1) - 1);
 
 /* === СНИМОК АДМИНКИ: если команда не положила снимок с прода, показываем стенд с пометкой === */
-const adm = document.getElementById('adm');
-function admFallback(){ if (adm.dataset.fb) return; adm.dataset.fb = '1'; adm.src = '../screens/07-admin-metrics-local.png'; document.getElementById('adm-note').hidden = false; }
-adm.addEventListener('error', admFallback); if (adm.complete && !adm.naturalWidth) admFallback();
 
 /* === СНИМОК ПЕРВОЙ ПРОДАЖИ: пока файла нет, видно место под него === */
 const sale = document.getElementById('sale');
