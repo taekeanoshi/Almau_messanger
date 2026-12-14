@@ -21,8 +21,8 @@ body{font-family:Manrope,system-ui,sans-serif;color:var(--text)}
 /* === СЦЕНА 1920×1080: масштабируется целиком, вёрстка внутри не перестраивается === */
 .viewport{position:fixed;inset:0;overflow:hidden}
 .stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;margin:-540px 0 0 -960px;transform-origin:center;background:var(--bg);overflow:hidden}
-.slide{position:absolute;inset:0;padding:112px 120px 96px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s var(--e-out),visibility 0s .35s}
-.slide.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s var(--e-out)}
+.slide{position:absolute;inset:0;padding:112px 120px 96px;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(48px);transition:opacity .35s var(--e-out),transform .45s var(--e-out),visibility 0s .35s}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .35s var(--e-out),transform .45s var(--e-out)}
 .slide.dark{background:var(--text);color:#f6f2e8}
 
 /* === ХРОМ СЛАЙДА: логотип, критерий, номер === */
@@ -44,7 +44,7 @@ p.lede{font-size:32px;line-height:1.45;color:var(--mute);max-width:980px;margin-
 .dark .mark{color:var(--text);background-size:100% 100%;background-position:0 50%;padding:0 14px;margin:0}
 .ic{width:1em;height:1em;flex:none;vertical-align:-.14em}
 .mute{color:var(--mute)}
-.ribbon{position:absolute;left:0;right:0;bottom:0;padding:12px 20px;background:var(--acc2);color:#fff;font:800 24px Manrope,sans-serif;text-align:center}
+.ribbon{position:absolute;left:0;right:0;bottom:0;padding:12px 20px;z-index:2;background:var(--acc2);color:#fff;font:800 24px Manrope,sans-serif;text-align:center}
 .ribbon[hidden]{display:none}
 .todo{display:inline-block;font:700 .8em Manrope,sans-serif;color:var(--acc2);border:2px dashed var(--acc2);border-radius:8px;padding:2px 12px;background:#fff6f1}
 
@@ -131,9 +131,9 @@ p.lede{font-size:32px;line-height:1.45;color:var(--mute);max-width:980px;margin-
 .s3 .qr span{font-size:24px;color:var(--mute);line-height:1.4}
 .s3 .qr .u{grid-column:1/-1;font:700 26px Manrope,sans-serif;color:var(--text);white-space:nowrap}
 .sale h3{margin-bottom:14px}
-.proof{height:290px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.proof{position:relative;height:290px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
 .proof img[hidden]{display:none}
-.proof img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.proof img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
 .todo.big{display:grid;place-items:center;height:100%;width:100%;font-size:23px;line-height:1.4;text-align:center;padding:24px;border-radius:14px}
 .todo.big[hidden]{display:none}
 
@@ -209,6 +209,7 @@ p.lede{font-size:32px;line-height:1.45;color:var(--mute);max-width:980px;margin-
 .funnel ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .funnel li b{display:block;font-size:24px;margin:0 0 8px;color:var(--text)}
 .funnel .todo{font-size:21px}
+.funnel li span{display:block;font:700 38px/1.1 Literata,Georgia,serif;color:var(--acc);white-space:nowrap}
 .s8 .shot{position:relative}
 .s8 .shot img{display:block;width:100%}
 
@@ -250,7 +251,7 @@ body.hint-on .hint{opacity:1}
   html,body{height:auto;overflow:visible;background:none}
   .viewport{position:static;display:block}
   .stage{transform:none!important;position:static;margin:0;width:1920px;height:auto;overflow:visible}
-  .slide{position:relative;height:1080px;opacity:1!important;visibility:visible!important;break-after:page;page-break-after:always;overflow:hidden}
+  .slide{position:relative;height:1080px;opacity:1!important;visibility:visible!important;transform:none!important;break-after:page;page-break-after:always;overflow:hidden}
   .slide,.slide *{animation:none!important;transition:none!important}
   .progress,.hint{display:none}
 }
@@ -314,9 +315,9 @@ body.hint-on .hint{opacity:1}
   <div class="side">
    <div class="paper qr" data-a="drop" style="--d:1s"><img src="../screens/qr-tickets.png" alt="QR-код на страницу билетов"><div><b>Попробуйте сами</b><span>Наведите камеру телефона</span></div><span class="u">almau-messenger.vercel.app/tickets</span></div>
    <div class="sale" data-a="rise" style="--d:1.3s">
-    <h3>Первая продажа через сайт</h3>
-    <div class="proof"><img id="sale" src="../screens/08-real-sale.png" alt="Оплаченный заказ на сайте" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-     <div class="todo big" id="sale-todo" hidden>СНИМОК ОТ КОМАНДЫ: оплаченный заказ или чек Kaspi. Файл docs/exam/screens/08-real-sale.png</div></div>
+    <h3>Оплаченный заказ</h3>
+    <div class="proof"><img id="sale" src="../screens/08-test-paid-order.png" alt="Страница оплаченного заказа">
+     <span class="ribbon" style="font-size:20px;padding:8px 14px">Тестовый стенд, покупатель тестовый</span></div>
    </div>
   </div>
  </div>
@@ -336,7 +337,7 @@ body.hint-on .hint{opacity:1}
    <h3>Деньги сегодня</h3>
    <dl>
     <dt>Summit Seekers, подключение к Pople</dt><dd>20 000 ₸</dd>
-    <dt>Билеты, проданные через сайт</dt><dd><span class="todo">СУММА ОТ КОМАНДЫ</span></dd>
+    <dt>Билеты через сайт</dt><dd>пока 0 ₸</dd>
     <dt>Сервер и хостинг в месяц</dt><dd>≈ 5 000 ₸</dd>
    </dl>
    <p class="sum">Тарифы на сайте можно оформить, но пока по ним не платит ни один клуб: на время пилота функции открыты бесплатно. Один клуб на «Клубе» покрывает сервер.</p>
@@ -358,7 +359,7 @@ body.hint-on .hint{opacity:1}
   <div class="browser" data-a="drop" style="--d:.5s">
    <div class="bar"><i></i><i></i><i></i><span>almau-messenger.vercel.app/cabinet</span></div>
    <div class="shot"><img src="../screens/05-cabinet-orders.png" alt="Кабинет организатора: заказы на билеты клуба">
-    <span class="ribbon">Кабинет организатора на тестовом стенде, заказ тестовый</span></div>
+    <span class="ribbon">Кабинет на тестовом стенде, заказы тестовые</span></div>
   </div>
  </div>
 </section>
@@ -423,23 +424,23 @@ body.hint-on .hint{opacity:1}
    <div class="hero-stat" data-a="rise" style="--d:.25s"><b>8 из 10</b><span>студентов пилотной группы Summit Seekers ответили «Приду»</span></div>
    <div class="stats3">
     <div class="stat" data-a="drop" style="--d:.45s"><b>5</b><span>клубов AlmaU работают с нами</span></div>
-    <div class="stat" data-a="drop" style="--d:.55s"><b><span class="todo">ЦИФРА</span></b><span>пришли на поход 6 декабря</span></div>
-    <div class="stat" data-a="drop" style="--d:.65s"><b><span class="todo">ЦИФРА</span></b><span>студентов на сайте, без демо</span></div>
+    <div class="stat" data-a="drop" style="--d:.55s"><b>1</b><span>клуб уже заплатил: Summit Seekers</span></div>
+    <div class="stat" data-a="drop" style="--d:.65s"><b>3</b><span>студента на сайте, без демо</span></div>
    </div>
    <div class="paper funnel" data-a="rise" style="--d:.85s">
-    <h3>Воронка за 30 дней</h3>
+    <h3>Воронка на тестовом стенде</h3>
     <ol>
-     <li><b>Посетители</b><span class="todo">ЦИФРА</span></li>
-     <li><b>Заказы</b><span class="todo">ЦИФРА</span></li>
-     <li><b>Оплачено</b><span class="todo">ЦИФРА</span></li>
-     <li><b>Выручка</b><span class="todo">ЦИФРА</span></li>
+     <li><b>Посетители</b><span>26</span></li>
+     <li><b>Заказы</b><span>5</span></li>
+     <li><b>Оплачено</b><span>5</span></li>
+     <li><b>Выручка</b><span>15 000 ₸</span></li>
     </ol>
    </div>
   </div>
   <div class="browser" data-a="drop" style="--d:.6s">
    <div class="bar"><i></i><i></i><i></i><span>almau-messenger.vercel.app/admin</span></div>
-   <div class="shot"><img id="adm" src="../screens/07-admin-metrics-prod.png" alt="Вкладка метрик в админке" onerror="this.onerror=null;this.src='../screens/07-admin-metrics-local.png';document.getElementById('adm-note').hidden=false">
-    <span class="ribbon" id="adm-note" hidden>Тестовый стенд. Цифры на снимке не настоящие</span></div>
+   <div class="shot"><img id="adm" src="../screens/07-admin-metrics-local.png" alt="Вкладка метрик в админке">
+    <span class="ribbon" id="adm-note">Тестовый стенд: 5 тестовых заказов по 3 000 ₸</span></div>
   </div>
  </div>
 </section>
@@ -450,8 +451,8 @@ body.hint-on .hint{opacity:1}
  <h2 data-a="rise">Жалобы клубов <span class="mark">стали задачами</span></h2>
  <div class="cols">
   <div class="quotes">
-   <figure class="quote main" data-a="drop" style="--d:.25s"><blockquote><span class="todo">ЦИТАТА ОТ КОМАНДЫ</span></blockquote><figcaption><span class="todo">ИМЯ, КЛУБ ИЛИ КУРС</span></figcaption></figure>
-   <figure class="quote" data-a="drop" style="--d:.45s"><blockquote><span class="todo">ЦИТАТА ОТ КОМАНДЫ</span></blockquote><figcaption><span class="todo">ИМЯ, КЛУБ ИЛИ КУРС</span></figcaption></figure>
+   <figure class="quote main" data-a="drop" style="--d:.25s"><blockquote>10 студентов пришли из рассылки в чате клуба, 8 из них ответили «Приду»</blockquote><figcaption>Пилот с Summit Seekers</figcaption></figure>
+   <figure class="quote" data-a="drop" style="--d:.45s"><blockquote>Клуб заплатил 20 000 ₸ за подключение</blockquote><figcaption>Summit Seekers, первый клиент</figcaption></figure>
    <p class="mute src" data-a="rise" style="--d:.7s">Отзывы собираем на almau-messenger.vercel.app/feedback</p>
   </div>
   <div class="changes" data-a="rise" style="--d:.5s">
@@ -525,13 +526,11 @@ adm.addEventListener('error', admFallback); if (adm.complete && !adm.naturalWidt
 
 /* === СНИМОК ПЕРВОЙ ПРОДАЖИ: пока файла нет, видно место под него === */
 const sale = document.getElementById('sale');
-function saleMissing(){ sale.hidden = true; document.getElementById('sale-todo').hidden = false; todoCount(); }
-sale.addEventListener('error', saleMissing);
 
 /* === СКОЛЬКО МЕСТ ЕЩЁ НЕ ЗАПОЛНЕНО === */
 const hint = document.getElementById('hint'), hintText = hint.textContent;
 function todoCount(){ const n = [...document.querySelectorAll('.todo')].filter(t => !t.hidden).length; hint.textContent = (n ? 'Не заполнено мест: ' + n + ' · ' : '') + hintText; }
-todoCount(); if (sale.complete && !sale.naturalWidth) saleMissing();
+todoCount();
 let hintT; function hintOn(){ document.body.classList.add('hint-on'); clearTimeout(hintT); hintT = setTimeout(() => document.body.classList.remove('hint-on'), 6000); }
 addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р') hintOn(); });
 
